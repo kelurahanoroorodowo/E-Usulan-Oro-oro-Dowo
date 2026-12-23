@@ -106,10 +106,6 @@
           <p id="headerSubScope" class="text-[11px] text-blue-200/90 truncate">Kec. Klojen • Musrenbang, RT Berkelas & Pokir DPRD</p>
         </div>
         <div class="flex items-center gap-2 shrink-0">
-          <button onclick="openCloudModal()" title="Pengaturan Sinkronisasi Google Sheets" class="flex items-center gap-1.5 bg-white/10 hover:bg-white/20 border border-white/20 text-sky-200 font-bold text-xs px-3 py-2.5 rounded-xl transition">
-            <i id="cloudIcon" class="fa-solid fa-cloud"></i>
-            <span class="hidden md:inline" id="cloudStatusLabel">Cloud Sync</span>
-          </button>
           <button onclick="openModalForm()" class="hidden sm:flex items-center gap-1.5 bg-sky-400 hover:bg-sky-300 text-slate-950 font-extrabold text-xs px-3.5 py-2.5 rounded-xl shadow-md shadow-sky-500/20 transition">
             <i class="fa-solid fa-plus"></i> Tambah Usulan
           </button>
@@ -563,49 +559,6 @@
     </div>
   </div>
 
-  <!-- MODAL PENGATURAN CLOUD SYNC (GOOGLE SHEETS / APPS SCRIPT) -->
-  <div id="cloudModal" class="fixed inset-0 z-50 hidden bg-slate-900/65 backdrop-blur-xs flex items-end sm:items-center justify-center no-print">
-    <div class="bg-white w-full max-w-lg max-h-[90vh] rounded-t-3xl sm:rounded-3xl shadow-2xl flex flex-col overflow-hidden">
-      <div class="px-5 py-4 bg-gradient-to-r from-slate-900 to-blue-900 text-white flex items-center justify-between">
-        <div>
-          <h3 class="font-bold text-base flex items-center gap-2"><i class="fa-solid fa-cloud-arrow-up text-sky-300"></i> Sinkronisasi Google Sheets</h3>
-          <p class="text-[11px] text-blue-200">Hubungkan ke URL Web App Google Apps Script (/exec)</p>
-        </div>
-        <button onclick="closeModal('cloudModal')" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center transition">
-          <i class="fa-solid fa-xmark"></i>
-        </button>
-      </div>
-      <div class="p-5 overflow-y-auto space-y-4 text-xs">
-        <div id="cloudAlert" class="hidden p-3 rounded-xl text-xs font-semibold"></div>
-        <div>
-          <label class="block font-bold text-slate-700 mb-1.5">URL Web App Google Apps Script (berakhiran /exec)</label>
-          <input id="gasUrlInput" type="url" placeholder="https://script.google.com/macros/s/AKfycbzwbVCURYBYn2kwYYxxbLS6wXSZxo-M_YvFYMpANgQodBDtqzUSOFQSI2AvTRry4rXA/exec" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl font-mono text-[11px] focus:outline-none focus:border-blue-600 focus:bg-white transition" />
-          <p class="text-[10px] text-slate-500 mt-1">URL disimpan di browser (localStorage). Untuk permanen di GitHub Pages, tempel juga ke variabel <b>DEFAULT_GAS_URL</b> di dalam kode HTML.</p>
-        </div>
-        <div class="flex flex-wrap gap-2">
-          <button onclick="saveGasUrl()" class="flex-1 py-2.5 rounded-xl bg-blue-800 hover:bg-blue-900 text-white font-bold transition">
-            <i class="fa-solid fa-floppy-disk mr-1"></i> Simpan URL
-          </button>
-          <button onclick="pullFromCloud(true)" class="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold transition">
-            <i class="fa-solid fa-cloud-arrow-down mr-1"></i> Tarik Data (Pull)
-          </button>
-          <button onclick="pushAllToCloud()" class="flex-1 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold transition">
-            <i class="fa-solid fa-cloud-arrow-up mr-1"></i> Kirim Semua (Push)
-          </button>
-        </div>
-        <div class="pt-3 border-t border-slate-100">
-          <div class="flex items-center justify-between mb-1.5">
-            <span class="font-bold text-slate-700">Kode Backend (Code.gs)</span>
-            <button onclick="copyCodeGs()" class="text-[11px] text-blue-700 font-bold hover:underline">
-              <i class="fa-regular fa-copy mr-1"></i> Salin Code.gs
-            </button>
-          </div>
-          <pre id="codeGsPreview" class="p-3 bg-slate-900 text-sky-200 rounded-xl text-[10px] overflow-x-auto max-h-40 font-mono leading-relaxed"></pre>
-        </div>
-      </div>
-    </div>
-  </div>
-
   <script>
     // =========================================================================
     // 1. KONFIGURASI WILAYAH KELURAHAN ORO-ORO DOWO
@@ -629,11 +582,9 @@
     // =========================================================================
     // KONFIGURASI GOOGLE APPS SCRIPT (TEMPEL URL /exec DI SINI)
     // =========================================================================
-    const DEFAULT_GAS_URL = ""; // Contoh: "https://script.google.com/macros/s/AKfycb.../exec"
-    const GAS_STORAGE_KEY = "oroorodowo_gas_url";
-
+    const DEFAULT_GAS_URL = "https://script.google.com/macros/s/AKfycbzwbVCURYBYn2kwYYxxbLS6wXSZxo-M_YvFYMpANgQodBDtqzUSOFQSI2AvTRry4rXA/exec";
     function getGasUrl() {
-      return (localStorage.getItem(GAS_STORAGE_KEY) || DEFAULT_GAS_URL || "").trim();
+      return (DEFAULT_GAS_URL || "").trim();
     }
 
     function getRtListForRw(rwName) {
@@ -746,8 +697,7 @@
 
       populateLocationDropdownsByRole();
       refreshAllViews();
-      updateCloudStatusUI();
-      if (getGasUrl()) pullFromCloud(false);
+      if (getGasUrl()) pullFromCloud();
       switchTab("dashboard");
     }
 
@@ -896,115 +846,9 @@
       localStorage.setItem("oroorodowo_usulan_data", JSON.stringify(usulanList));
     }
 
-    const CODE_GS_TEMPLATE = `const SHEET_NAME = 'Usulan';
-const HEADERS = ['id','created_at','jalur','rw','rt','prioritas','permasalahan','kode_sub','uraian_usulan','opd','volume','satuan','harga_satuan','total_biaya','sasaran','lokasi','keterangan','status'];
-
-function getSheet() {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
-  let sh = ss.getSheetByName(SHEET_NAME);
-  if (!sh) {
-    sh = ss.insertSheet(SHEET_NAME);
-    sh.appendRow(HEADERS);
-  }
-  return sh;
-}
-
-function doGet(e) {
-  const sh = getSheet();
-  const rows = sh.getDataRange().getValues();
-  if (rows.length <= 1) return jsonResponse({ ok: true, items: [] });
-  const items = rows.slice(1).filter(r => r[0]).map(r => {
-    const obj = {};
-    HEADERS.forEach((h, i) => obj[h] = r[i]);
-    return obj;
-  });
-  return jsonResponse({ ok: true, items });
-}
-
-function doPost(e) {
-  const body = JSON.parse(e.postData.contents || '{}');
-  const sh = getSheet();
-  const action = body.action || 'upsert';
-
-  if (action === 'delete' && body.id) {
-    const ids = sh.getRange(2, 1, Math.max(1, sh.getLastRow() - 1), 1).getValues().flat();
-    const idx = ids.indexOf(body.id);
-    if (idx > -1) sh.deleteRow(idx + 2);
-    return jsonResponse({ ok: true });
-  }
-
-  if (action === 'replaceAll' && Array.isArray(body.items)) {
-    sh.clearContents();
-    sh.appendRow(HEADERS);
-    body.items.forEach(item => sh.appendRow(HEADERS.map(h => item[h] !== undefined ? item[h] : '')));
-    return jsonResponse({ ok: true, count: body.items.length });
-  }
-
-  const item = body.item || body;
-  const rowData = HEADERS.map(h => item[h] !== undefined ? item[h] : '');
-  const lastRow = sh.getLastRow();
-  if (lastRow > 1) {
-    const ids = sh.getRange(2, 1, lastRow - 1, 1).getValues().flat();
-    const idx = ids.indexOf(item.id);
-    if (idx > -1) {
-      sh.getRange(idx + 2, 1, 1, HEADERS.length).setValues([rowData]);
-      return jsonResponse({ ok: true, mode: 'updated' });
-    }
-  }
-  sh.appendRow(rowData);
-  return jsonResponse({ ok: true, mode: 'inserted' });
-}
-
-function jsonResponse(obj) {
-  return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
-}`;
-
-    function updateCloudStatusUI() {
+    async function pullFromCloud() {
       const url = getGasUrl();
-      const icon = document.getElementById("cloudIcon");
-      const label = document.getElementById("cloudStatusLabel");
-      if (!icon || !label) return;
-      if (url) {
-        icon.className = "fa-solid fa-cloud text-emerald-300";
-        label.textContent = "Terkoneksi";
-      } else {
-        icon.className = "fa-solid fa-cloud text-slate-300";
-        label.textContent = "Cloud Sync";
-      }
-    }
-
-    function openCloudModal() {
-      document.getElementById("gasUrlInput").value = getGasUrl();
-      document.getElementById("codeGsPreview").textContent = CODE_GS_TEMPLATE;
-      document.getElementById("cloudAlert").classList.add("hidden");
-      document.getElementById("cloudModal").classList.remove("hidden");
-    }
-
-    function showCloudAlert(msg, isError = false) {
-      const el = document.getElementById("cloudAlert");
-      el.textContent = msg;
-      el.className = isError
-        ? "p-3 rounded-xl text-xs font-semibold bg-rose-50 border border-rose-200 text-rose-700"
-        : "p-3 rounded-xl text-xs font-semibold bg-emerald-50 border border-emerald-200 text-emerald-700";
-    }
-
-    function saveGasUrl() {
-      const val = document.getElementById("gasUrlInput").value.trim();
-      if (val && !val.startsWith("https://script.google.com/")) {
-        showCloudAlert("URL harus diawali https://script.google.com/ dan berakhiran /exec", true);
-        return;
-      }
-      localStorage.setItem(GAS_STORAGE_KEY, val);
-      updateCloudStatusUI();
-      showCloudAlert(val ? "URL Google Apps Script berhasil disimpan!" : "URL dihapus (mode lokal saja).");
-    }
-
-    async function pullFromCloud(showFeedback = true) {
-      const url = getGasUrl();
-      if (!url) {
-        if (showFeedback) showCloudAlert("Masukkan & simpan URL Apps Script terlebih dahulu.", true);
-        return;
-      }
+      if (!url) return;
       try {
         const res = await fetch(`${url}?action=list&_t=${Date.now()}`);
         const data = await res.json();
@@ -1012,12 +856,9 @@ function jsonResponse(obj) {
           usulanList = data.items;
           saveLocal();
           refreshAllViews();
-          if (showFeedback) showCloudAlert(`Berhasil menarik ${data.items.length} usulan dari Google Sheets.`);
-        } else if (showFeedback) {
-          showCloudAlert("Format respons Google Sheets tidak sesuai.", true);
         }
       } catch (err) {
-        if (showFeedback) showCloudAlert("Gagal menarik data. Cek URL (/exec) dan akses 'Anyone'.", true);
+        console.warn("Cloud pull error:", err);
       }
     }
 
@@ -1034,26 +875,6 @@ function jsonResponse(obj) {
       } catch (err) {
         console.warn("Cloud sync error:", err);
       }
-    }
-
-    async function pushAllToCloud() {
-      const url = getGasUrl();
-      if (!url) {
-        showCloudAlert("Masukkan & simpan URL Apps Script terlebih dahulu.", true);
-        return;
-      }
-      try {
-        await pushToCloud({ action: "replaceAll", items: usulanList });
-        showCloudAlert(`Berhasil mengirim ${usulanList.length} data ke Google Sheets.`);
-      } catch (err) {
-        showCloudAlert("Gagal mengirim data ke Google Sheets.", true);
-      }
-    }
-
-    function copyCodeGs() {
-      navigator.clipboard.writeText(CODE_GS_TEMPLATE).then(() => {
-        showCloudAlert("Kode Code.gs berhasil disalin! Tempel di Extensions → Apps Script.");
-      });
     }
 
     function refreshAllViews() {
