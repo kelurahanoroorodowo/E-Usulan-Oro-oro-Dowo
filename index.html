@@ -1,0 +1,1529 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>SIP Kelurahan Oro-oro Dowo | RKPD 2028</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet" />
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #f0f4f8;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .safe-bottom { padding-bottom: env(safe-area-inset-bottom, 16px); }
+
+    /* Styling Khusus Cetak / Print */
+    @media print {
+      body { background: #ffffff !important; padding: 0 !important; margin: 0 !important; }
+      header, nav, .no-print, #fabAdd, #loginScreen { display: none !important; }
+      main { max-width: 100% !important; padding: 0 !important; margin: 0 !important; }
+      #view-dashboard, #view-list, #view-kamus { display: none !important; }
+      #view-form { display: block !important; }
+      #printableDocument {
+        box-shadow: none !important;
+        border: none !important;
+        padding: 0 !important;
+        width: 100% !important;
+      }
+      @page {
+        size: A4 landscape;
+        margin: 10mm;
+      }
+    }
+  </style>
+</head>
+<body class="text-slate-800 pb-24">
+
+  <!-- ==================== LOGIN SCREEN ==================== -->
+  <div id="loginScreen" class="fixed inset-0 z-50 bg-gradient-to-br from-slate-900 via-blue-950 to-indigo-950 flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl overflow-hidden border border-blue-100">
+      <div class="bg-gradient-to-r from-slate-900 via-blue-900 to-indigo-900 p-6 text-white text-center relative">
+        <div class="w-14 h-14 mx-auto rounded-2xl bg-sky-400/20 border border-sky-300/30 flex items-center justify-center text-sky-300 text-2xl mb-3">
+          <i class="fa-solid fa-building-columns"></i>
+        </div>
+        <span class="bg-sky-400 text-slate-950 text-[10px] font-extrabold px-2.5 py-0.5 rounded-full uppercase tracking-wider">RKPD 2028</span>
+        <h1 class="text-lg font-extrabold mt-2 leading-tight">Sistem Informasi Pembangunan</h1>
+        <p class="text-xs text-blue-200 mt-0.5">Kelurahan Oro-oro Dowo • Kec. Klojen, Kota Malang</p>
+      </div>
+
+      <form id="loginForm" onsubmit="handleLogin(event)" class="p-6 space-y-4">
+        <div id="loginError" class="hidden p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold flex items-center gap-2">
+          <i class="fa-solid fa-circle-exclamation"></i>
+          <span id="loginErrorText">Username atau password salah.</span>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1.5">Username Akun</label>
+          <div class="relative">
+            <i class="fa-solid fa-user absolute left-3.5 top-3.5 text-slate-400 text-xs"></i>
+            <input id="loginUsername" type="text" required placeholder="Contoh: admin / rw04 / rt03rw04" class="w-full pl-9 pr-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-semibold focus:outline-none focus:border-blue-600 focus:bg-white transition" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1.5">Password</label>
+          <div class="relative">
+            <i class="fa-solid fa-lock absolute left-3.5 top-3.5 text-slate-400 text-xs"></i>
+            <input id="loginPassword" type="password" required placeholder="Masukkan password" class="w-full pl-9 pr-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-semibold focus:outline-none focus:border-blue-600 focus:bg-white transition" />
+          </div>
+        </div>
+
+        <button type="submit" class="w-full py-3 rounded-xl bg-blue-800 hover:bg-blue-900 text-white font-extrabold text-xs shadow-lg shadow-blue-900/20 transition flex items-center justify-center gap-2">
+          <i class="fa-solid fa-right-to-bracket"></i> Masuk ke Sistem
+        </button>
+
+        <div class="pt-3 border-t border-slate-100 text-[10px] text-slate-500 space-y-1.5">
+          <p class="font-bold text-slate-700 uppercase tracking-wide">Daftar Format Akun (Default):</p>
+          <div class="grid grid-cols-1 gap-1 bg-slate-50 p-2.5 rounded-xl border border-slate-200">
+            <div class="flex justify-between"><span>Admin Kelurahan:</span> <b class="text-blue-900 font-mono">admin / kelurahan2028</b></div>
+            <div class="flex justify-between"><span>Akun RW (01–10):</span> <b class="text-blue-900 font-mono">rw04 / rw2028</b></div>
+            <div class="flex justify-between"><span>Akun RT (01–11):</span> <b class="text-blue-900 font-mono">rt03rw04 / rt2028</b></div>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== APP CONTAINER ==================== -->
+  <div id="appContainer" class="hidden">
+
+    <!-- HEADER STICKY ELEGAN NUANSA BIRU -->
+    <header class="sticky top-0 z-30 bg-gradient-to-r from-slate-900 via-blue-900 to-indigo-900 text-white shadow-lg shadow-blue-950/20 no-print">
+      <div class="max-w-5xl mx-auto px-4 py-3.5 flex items-center justify-between gap-2">
+        <div class="min-w-0">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="bg-sky-400 text-slate-950 text-[10px] font-extrabold px-2.5 py-0.5 rounded-full uppercase tracking-wider shadow-xs">RKPD 2028</span>
+            <span id="headerUserBadge" class="text-[10px] bg-white/15 border border-white/20 text-sky-200 font-bold px-2.5 py-0.5 rounded-full truncate">
+              <i class="fa-solid fa-user-shield mr-1"></i> Memuat...
+            </span>
+          </div>
+          <h1 class="text-sm sm:text-lg font-extrabold leading-tight mt-1 tracking-tight truncate">SIP Kelurahan Oro-oro Dowo</h1>
+          <p id="headerSubScope" class="text-[11px] text-blue-200/90 truncate">Kec. Klojen • Musrenbang, RT Berkelas & Pokir DPRD</p>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button onclick="openCloudModal()" title="Pengaturan Sinkronisasi Google Sheets" class="flex items-center gap-1.5 bg-white/10 hover:bg-white/20 border border-white/20 text-sky-200 font-bold text-xs px-3 py-2.5 rounded-xl transition">
+            <i id="cloudIcon" class="fa-solid fa-cloud"></i>
+            <span class="hidden md:inline" id="cloudStatusLabel">Cloud Sync</span>
+          </button>
+          <button onclick="openModalForm()" class="hidden sm:flex items-center gap-1.5 bg-sky-400 hover:bg-sky-300 text-slate-950 font-extrabold text-xs px-3.5 py-2.5 rounded-xl shadow-md shadow-sky-500/20 transition">
+            <i class="fa-solid fa-plus"></i> Tambah Usulan
+          </button>
+          <button onclick="handleLogout()" title="Keluar / Logout" class="flex items-center gap-1.5 bg-rose-500/20 hover:bg-rose-500/40 border border-rose-300/30 text-rose-100 font-bold text-xs px-3 py-2.5 rounded-xl transition">
+            <i class="fa-solid fa-power-off"></i>
+            <span class="hidden sm:inline">Keluar</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- MAIN CONTAINER -->
+    <main class="max-w-5xl mx-auto px-4 pt-4">
+
+      <!-- VIEW 1: DASHBOARD -->
+      <section id="view-dashboard" class="space-y-4">
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div class="bg-white p-4 rounded-2xl shadow-sm border border-blue-100 relative overflow-hidden">
+            <div class="absolute right-3 top-3 w-8 h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center text-xs">
+              <i class="fa-solid fa-folder-tree"></i>
+            </div>
+            <p class="text-[11px] font-bold text-slate-400 uppercase tracking-wide">Total Usulan</p>
+            <p id="statTotalCount" class="text-2xl font-extrabold text-slate-900 mt-1">0</p>
+            <p id="statScopeLabel" class="text-[11px] text-blue-600 font-semibold mt-0.5">Kel. Oro-oro Dowo</p>
+          </div>
+
+          <div class="bg-gradient-to-br from-blue-800 to-indigo-900 text-white p-4 rounded-2xl shadow-md shadow-blue-900/15">
+            <p class="text-[11px] font-bold text-blue-200 uppercase tracking-wide">Total Anggaran</p>
+            <p id="statTotalBudget" class="text-base sm:text-lg font-extrabold text-white mt-1.5 truncate">Rp 0</p>
+            <p class="text-[11px] text-sky-300 font-medium mt-0.5">Estimasi RKPD 2028</p>
+          </div>
+
+          <div class="bg-white p-4 rounded-2xl shadow-sm border border-blue-100">
+            <p class="text-[11px] font-bold text-sky-600 uppercase tracking-wide">RT Berkelas</p>
+            <p id="statRtBerkelas" class="text-base sm:text-lg font-extrabold text-slate-900 mt-1.5 truncate">Rp 0</p>
+            <p id="statRtBerkelasCount" class="text-[11px] text-slate-500 mt-0.5">0 Usulan (Max 50Jt/RT)</p>
+          </div>
+
+          <div class="bg-white p-4 rounded-2xl shadow-sm border border-blue-100">
+            <p class="text-[11px] font-bold text-indigo-600 uppercase tracking-wide">Musrenbang & Pokir</p>
+            <p id="statMusrenPokir" class="text-base sm:text-lg font-extrabold text-slate-900 mt-1.5 truncate">Rp 0</p>
+            <p id="statMusrenPokirCount" class="text-[11px] text-slate-500 mt-0.5">0 Usulan</p>
+          </div>
+        </div>
+
+        <div class="bg-white p-4 rounded-2xl shadow-sm border border-blue-100">
+          <h2 class="text-sm font-bold text-slate-800 mb-3 flex items-center gap-2">
+            <span class="w-6 h-6 rounded-lg bg-blue-100 text-blue-700 flex items-center justify-center text-xs"><i class="fa-solid fa-layer-group"></i></span>
+            Rekapitulasi Berdasarkan Jalur Usulan
+          </h2>
+          <div id="jalurBreakdown" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs"></div>
+        </div>
+
+        <div class="bg-white p-4 rounded-2xl shadow-sm border border-blue-100">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div>
+              <h2 class="text-sm font-bold text-slate-800 flex items-center gap-2">
+                <span class="w-6 h-6 rounded-lg bg-sky-100 text-sky-700 flex items-center justify-center text-xs"><i class="fa-solid fa-chart-simple"></i></span>
+                <span id="monitoringTitle">Monitoring Pagu RT Berkelas</span>
+              </h2>
+              <p class="text-[11px] text-slate-500 mt-0.5">Batas maksimal sesuai SE Wali Kota Malang: <b class="text-blue-800">Rp 50.000.000 / RT</b></p>
+            </div>
+            <button onclick="switchTab('form')" class="text-xs bg-blue-50 text-blue-700 border border-blue-200 font-bold px-3 py-1.5 rounded-xl hover:bg-blue-100 transition">
+              <i class="fa-solid fa-file-lines mr-1"></i> Lihat Form 1.3
+            </button>
+          </div>
+          <div id="rtProgressList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+        </div>
+      </section>
+
+      <!-- VIEW 2: DAFTAR USULAN (CRUD) -->
+      <section id="view-list" class="hidden space-y-3">
+        <div class="bg-white p-3.5 rounded-2xl shadow-sm border border-blue-100 space-y-2.5">
+          <div class="relative">
+            <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3 text-blue-400 text-xs"></i>
+            <input id="searchInput" oninput="renderList()" type="text" placeholder="Cari uraian usulan, permasalahan, atau lokasi..." class="w-full pl-9 pr-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:border-blue-600 focus:bg-white transition" />
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <select id="filterRW" onchange="onFilterRwChange()" class="bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 text-xs font-semibold text-slate-700 focus:border-blue-600"></select>
+            <select id="filterRT" onchange="renderList()" class="bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 text-xs font-semibold text-slate-700 focus:border-blue-600"></select>
+            <select id="filterJalur" onchange="renderList()" class="bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 text-xs font-semibold text-slate-700 focus:border-blue-600">
+              <option value="ALL">Semua Jalur Usulan</option>
+              <option value="RT Berkelas">RT Berkelas</option>
+              <option value="Musrenbang Kelurahan">Musrenbang Kelurahan</option>
+              <option value="Pokir DPRD">Pokir DPRD</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="usulanContainer" class="space-y-2.5"></div>
+      </section>
+
+      <!-- VIEW 3: FORM USULAN OTOMATIS (FORM 1.3 SESUAI LAMPIRAN) -->
+      <section id="view-form" class="hidden space-y-4">
+        <div class="bg-white p-4 rounded-2xl shadow-sm border border-blue-100 space-y-3 no-print">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm font-bold text-slate-800 flex items-center gap-2">
+                <i class="fa-solid fa-file-signature text-blue-700"></i> Form 1.3 – Lampiran Berita Acara Rembug RT
+              </h2>
+              <p class="text-[11px] text-slate-500">Format tabel 11 kolom & blok tanda tangan sesuai lampiran resmi RKPD 2028</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button onclick="exportExcel()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl shadow-xs flex items-center gap-1.5 transition">
+                <i class="fa-solid fa-file-excel"></i> Save Excel
+              </button>
+              <button onclick="exportPDF()" class="bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl shadow-xs flex items-center gap-1.5 transition">
+                <i class="fa-solid fa-file-pdf"></i> Save PDF
+              </button>
+              <button onclick="window.print()" class="bg-blue-800 hover:bg-blue-900 text-white text-xs font-bold px-3.5 py-2 rounded-xl shadow-xs flex items-center gap-1.5 transition">
+                <i class="fa-solid fa-print"></i> Print
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 pt-2 border-t border-slate-100">
+            <div>
+              <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Jalur Usulan</label>
+              <select id="formFilterJalur" onchange="renderFormPreview()" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 text-xs font-semibold text-slate-700">
+                <option value="RT Berkelas">RT Berkelas (Form 1.3)</option>
+                <option value="ALL">Semua Jalur</option>
+                <option value="Musrenbang Kelurahan">Musrenbang</option>
+                <option value="Pokir DPRD">Pokir DPRD</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Wilayah RW</label>
+              <select id="formFilterRW" onchange="onFormFilterRwChange()" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 text-xs font-semibold text-slate-700"></select>
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Wilayah RT</label>
+              <select id="formFilterRT" onchange="renderFormPreview()" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 text-xs font-semibold text-slate-700"></select>
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Nama Ketua RT</label>
+              <input id="ttdKetuaRt" oninput="renderFormPreview()" type="text" placeholder="Nama Ketua RT" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 text-xs font-semibold text-slate-700" />
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Nama Sekretaris RT</label>
+              <input id="ttdSekretarisRt" oninput="renderFormPreview()" type="text" placeholder="Nama Sekretaris RT" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 text-xs font-semibold text-slate-700" />
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Nama Ketua RW</label>
+              <input id="ttdKetuaRw" oninput="renderFormPreview()" type="text" placeholder="Nama Ketua RW" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 text-xs font-semibold text-slate-700" />
+            </div>
+          </div>
+        </div>
+
+        <!-- DOKUMEN FORM 1.3 SIAP CETAK / PDF -->
+        <div class="bg-white p-5 sm:p-8 rounded-2xl shadow-sm border border-blue-100 overflow-x-auto">
+          <div id="printableDocument" class="min-w-[960px] text-slate-900 bg-white">
+            <!-- Judul Form 1.3 -->
+            <div class="mb-3">
+              <p class="text-[12px] font-bold text-slate-900">Form 1.3 (Lampiran Berita Acara Rembug RT)</p>
+              <h3 id="docFormTitle" class="text-center text-[13px] font-extrabold uppercase tracking-wide mt-2 leading-snug">
+                REKAPITULASI DAFTAR USULAN<br/>RT BERKELAS
+              </h3>
+            </div>
+
+            <!-- Identitas RT / RW / Kelurahan / Kecamatan / Kota -->
+            <div class="grid grid-cols-2 gap-4 text-[11px] mb-2.5 font-medium">
+              <div class="space-y-0.5">
+                <div class="flex"><span class="w-24">RT</span><span class="mr-2">:</span><span id="docRtLabel" class="font-bold">................</span></div>
+                <div class="flex"><span class="w-24">Kelurahan</span><span class="mr-2">:</span><span class="font-bold">Oro-oro Dowo</span></div>
+                <div class="flex"><span class="w-24">Kecamatan</span><span class="mr-2">:</span><span class="font-bold">Klojen</span></div>
+                <div class="flex"><span class="w-24">Kota</span><span class="mr-2">:</span><span class="font-bold">Kota Malang</span></div>
+              </div>
+              <div class="space-y-0.5">
+                <div class="flex"><span class="w-16">RW</span><span class="mr-2">:</span><span id="docRwLabel" class="font-bold">................</span></div>
+              </div>
+            </div>
+
+            <!-- Tabel 11 Kolom Sesuai Foto -->
+            <table class="w-full border-collapse border border-slate-900 text-[10px]">
+              <thead>
+                <tr class="text-center font-bold bg-slate-50">
+                  <th class="border border-slate-900 px-1.5 py-2 w-14">No.<br/>(Prioritas)</th>
+                  <th class="border border-slate-900 px-2 py-2 w-24">Permasalahan</th>
+                  <th class="border border-slate-900 px-2 py-2 w-36">Uraian Usulan</th>
+                  <th class="border border-slate-900 px-1.5 py-2 w-14">Volume</th>
+                  <th class="border border-slate-900 px-1.5 py-2 w-14">Satuan</th>
+                  <th class="border border-slate-900 px-2 py-2 w-20">Harga per<br/>Satuan</th>
+                  <th class="border border-slate-900 px-2 py-2 w-24">Subtotal<br/>Biaya</th>
+                  <th class="border border-slate-900 px-2 py-2 w-24">Kelompok<br/>Sasaran</th>
+                  <th class="border border-slate-900 px-2 py-2 w-28">Alamat<br/>lengkap/<br/>Lokasi</th>
+                  <th class="border border-slate-900 px-2 py-2 w-28">Perangkat<br/>Daerah<br/>Pengampu</th>
+                  <th class="border border-slate-900 px-2 py-2 w-24">Keterangan</th>
+                </tr>
+                <tr class="text-center text-[9px] font-semibold bg-white">
+                  <th class="border border-slate-900 py-0.5">(1)</th>
+                  <th class="border border-slate-900 py-0.5">(2)</th>
+                  <th class="border border-slate-900 py-0.5">(3)</th>
+                  <th class="border border-slate-900 py-0.5">(4)</th>
+                  <th class="border border-slate-900 py-0.5">(5)</th>
+                  <th class="border border-slate-900 py-0.5">(6)</th>
+                  <th class="border border-slate-900 py-0.5">(7)</th>
+                  <th class="border border-slate-900 py-0.5">(8)</th>
+                  <th class="border border-slate-900 py-0.5">(9)</th>
+                  <th class="border border-slate-900 py-0.5">(10)</th>
+                  <th class="border border-slate-900 py-0.5">(11)</th>
+                </tr>
+              </thead>
+              <tbody id="docTableBody"></tbody>
+              <tfoot id="docTableFoot"></tfoot>
+            </table>
+
+            <!-- Blok Tanda Tangan Sesuai Foto -->
+            <div class="grid grid-cols-12 gap-4 mt-5 text-[10.5px] leading-snug">
+              <div class="col-span-6 space-y-4">
+                <div class="grid grid-cols-2 gap-4 font-semibold">
+                  <div>
+                    <p id="docTitleKetuaRt">Ketua RT .....,</p>
+                    <div class="h-14"></div>
+                    <p id="docSignKetuaRt">( .................................... )</p>
+                  </div>
+                  <div>
+                    <p id="docTitleSekretarisRt">Sekretaris RT .....,</p>
+                    <div class="h-14"></div>
+                    <p id="docSignSekretarisRt">( .................................... )</p>
+                  </div>
+                </div>
+                <div class="w-1/2 font-semibold">
+                  <p>Mengetahui</p>
+                  <p id="docTitleKetuaRw">Ketua RW .....,</p>
+                  <div class="h-14"></div>
+                  <p id="docSignKetuaRw">( .................................... )</p>
+                </div>
+              </div>
+
+              <div class="col-span-6">
+                <p id="docPrintDate" class="mb-0.5">Malang, ........................................</p>
+                <p class="font-semibold mb-1">Mengetahui dan menyetujui:</p>
+                <table class="w-full border-collapse text-[10px]">
+                  <thead>
+                    <tr class="text-left font-semibold">
+                      <th class="pb-1 w-1/3">Nama:</th>
+                      <th class="pb-1 w-1/3">Alamat</th>
+                      <th class="pb-1 w-1/3">Tanda Tangan</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr><td class="py-1.5">1. ..............................</td><td class="py-1.5">..............................</td><td class="py-1.5">........................</td></tr>
+                    <tr><td class="py-1.5">2. ..............................</td><td class="py-1.5">..............................</td><td class="py-1.5">........................</td></tr>
+                    <tr><td class="py-1.5">3. ..............................</td><td class="py-1.5">..............................</td><td class="py-1.5">........................</td></tr>
+                    <tr><td class="py-1.5">4. ..............................</td><td class="py-1.5">..............................</td><td class="py-1.5">........................</td></tr>
+                    <tr><td class="py-1.5">5. ..............................</td><td class="py-1.5">..............................</td><td class="py-1.5">........................</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 4: KAMUS USULAN RKPD 2028 -->
+      <section id="view-kamus" class="hidden space-y-3">
+        <div class="bg-white p-4 rounded-2xl shadow-sm border border-blue-100">
+          <h2 class="text-sm font-bold text-slate-800 flex items-center gap-2">
+            <i class="fa-solid fa-book-bookmark text-blue-700"></i> Kamus Usulan RKPD 2028 Kota Malang
+          </h2>
+          <p class="text-[11px] text-slate-500 mb-3 mt-0.5">Referensi standar harga satuan & Perangkat Daerah pengampu (Lampiran I & II). Ketuk <b>"Pakai"</b> untuk langsung mengisi form usulan.</p>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <input id="kamusSearch" oninput="renderKamus()" type="text" placeholder="Cari paving, drainase, PJL, CCTV, UMKM, posyandu..." class="px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:border-blue-600" />
+            <select id="kamusLampiranFilter" onchange="renderKamus()" class="bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 text-xs font-semibold text-slate-700">
+              <option value="ALL">Semua Lampiran (I & II)</option>
+              <option value="Lampiran I">Lampiran I - Musrenbang RKPD 2028</option>
+              <option value="Lampiran II">Lampiran II - RT Berkelas RKPD 2028</option>
+            </select>
+            <select id="kamusOpdFilter" onchange="renderKamus()" class="bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 text-xs font-semibold text-slate-700">
+              <option value="ALL">Semua Perangkat Daerah</option>
+            </select>
+          </div>
+        </div>
+        <div id="kamusList" class="space-y-2"></div>
+      </section>
+
+    </main>
+
+    <!-- FLOATING ACTION BUTTON (MOBILE) -->
+    <button id="fabAdd" onclick="openModalForm()" class="sm:hidden fixed right-4 bottom-20 z-30 w-14 h-14 rounded-full bg-gradient-to-tr from-blue-800 to-sky-500 text-white shadow-lg shadow-blue-800/35 flex items-center justify-center text-xl active:scale-90 transition no-print">
+      <i class="fa-solid fa-plus"></i>
+    </button>
+
+    <!-- BOTTOM NAVIGATION BAR -->
+    <nav class="fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-blue-100 safe-bottom shadow-lg no-print">
+      <div class="max-w-5xl mx-auto grid grid-cols-4 h-16">
+        <button onclick="switchTab('dashboard')" id="nav-dashboard" class="nav-btn flex flex-col items-center justify-center gap-1 text-blue-800 font-bold">
+          <i class="fa-solid fa-chart-pie text-base"></i>
+          <span class="text-[10px]">Dashboard</span>
+        </button>
+        <button onclick="switchTab('list')" id="nav-list" class="nav-btn flex flex-col items-center justify-center gap-1 text-slate-400 font-medium">
+          <i class="fa-solid fa-list-check text-base"></i>
+          <span class="text-[10px]">Data Usulan</span>
+        </button>
+        <button onclick="switchTab('form')" id="nav-form" class="nav-btn flex flex-col items-center justify-center gap-1 text-slate-400 font-medium">
+          <i class="fa-solid fa-file-export text-base"></i>
+          <span class="text-[10px]">Form 1.3</span>
+        </button>
+        <button onclick="switchTab('kamus')" id="nav-kamus" class="nav-btn flex flex-col items-center justify-center gap-1 text-slate-400 font-medium">
+          <i class="fa-solid fa-book-bookmark text-base"></i>
+          <span class="text-[10px]">Kamus RKPD</span>
+        </button>
+      </div>
+    </nav>
+
+  </div>
+
+  <!-- MODAL FORM TAMBAH / EDIT USULAN -->
+  <div id="formModal" class="fixed inset-0 z-50 hidden bg-slate-900/65 backdrop-blur-xs flex items-end sm:items-center justify-center no-print">
+    <div class="bg-white w-full max-w-xl max-h-[92vh] rounded-t-3xl sm:rounded-3xl shadow-2xl flex flex-col overflow-hidden">
+      <div class="px-5 py-4 bg-gradient-to-r from-slate-900 to-blue-900 text-white flex items-center justify-between">
+        <div>
+          <h3 id="modalTitle" class="font-bold text-base">Tambah Usulan Baru</h3>
+          <p class="text-[11px] text-blue-200">Kelurahan Oro-oro Dowo • RKPD 2028</p>
+        </div>
+        <button onclick="closeModal('formModal')" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center transition">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <form id="usulanForm" onsubmit="submitForm(event)" class="p-5 overflow-y-auto space-y-3.5 text-xs">
+        <input type="hidden" id="editId" />
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Jalur Usulan *</label>
+            <select id="fJalur" onchange="checkPaguWarning()" required class="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl font-semibold focus:border-blue-600">
+              <option value="RT Berkelas">RT Berkelas</option>
+              <option value="Musrenbang Kelurahan">Musrenbang Kelurahan</option>
+              <option value="Pokir DPRD">Pokir DPRD</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Wilayah RW *</label>
+            <select id="fRw" onchange="onFormModalRwChange()" required class="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl font-semibold focus:border-blue-600"></select>
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Wilayah RT *</label>
+            <select id="fRt" onchange="checkPaguWarning()" required class="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl font-semibold focus:border-blue-600"></select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-3">
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Prioritas *</label>
+            <select id="fPrioritas" required class="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl font-semibold">
+              <option value="P1">P1 (Prioritas 1)</option>
+              <option value="P2">P2 (Prioritas 2)</option>
+              <option value="P3">P3 (Prioritas 3)</option>
+              <option value="P4">P4 (Prioritas 4)</option>
+              <option value="P5">P5 (Prioritas 5)</option>
+            </select>
+          </div>
+          <div class="col-span-2">
+            <label class="block font-bold text-slate-700 mb-1">Status Pengajuan</label>
+            <select id="fStatus" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl font-semibold">
+              <option value="Usulan Rembug RT">Usulan Rembug RT</option>
+              <option value="Disepakati Rembug RW">Disepakati Rembug RW</option>
+              <option value="Input SIPD Kelurahan">Input SIPD Kelurahan</option>
+              <option value="Terverifikasi">Terverifikasi</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Pilih Item Kamus Usulan RKPD 2028 *</label>
+          <select id="fKamusSelect" onchange="onSelectKamus()" class="w-full px-3 py-2.5 bg-blue-50/80 border border-blue-300 rounded-xl font-semibold text-blue-950">
+            <option value="">-- Pilih dari Kamus Usulan (Otomatis Harga & OPD) --</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Uraian Usulan (Sesuai Kamus) *</label>
+          <input id="fUraian" required type="text" placeholder="Contoh: Pavingisasi K250" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Perangkat Daerah Pengampu</label>
+            <input id="fOpd" required type="text" placeholder="Kelurahan / Kecamatan / DPUPRPKP" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl" />
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Kode Kamus / Sub Kegiatan</label>
+            <input id="fKodeSub" type="text" placeholder="L2-1" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2.5 bg-blue-50/60 p-3 rounded-2xl border border-blue-200">
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Volume *</label>
+            <input id="fVolume" oninput="calcSubtotal()" required type="number" step="any" min="0.1" value="1" class="w-full px-2.5 py-2 bg-white border border-slate-300 rounded-xl font-bold" />
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Satuan *</label>
+            <input id="fSatuan" required type="text" placeholder="m² / Unit" class="w-full px-2.5 py-2 bg-white border border-slate-300 rounded-xl" />
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Harga Satuan *</label>
+            <input id="fHarga" oninput="calcSubtotal()" required type="number" min="0" value="0" class="w-full px-2.5 py-2 bg-white border border-slate-300 rounded-xl font-bold" />
+          </div>
+          <div class="col-span-3 pt-1.5 border-t border-blue-200 flex items-center justify-between">
+            <span class="font-bold text-slate-600">Subtotal Biaya:</span>
+            <span id="fTotalDisplay" class="text-sm font-extrabold text-blue-800">Rp 0</span>
+          </div>
+        </div>
+
+        <div id="paguAlert" class="hidden p-3 rounded-xl bg-rose-50 border border-rose-300 text-rose-800 text-[11px] font-semibold">
+          <i class="fa-solid fa-triangle-exclamation mr-1"></i>
+          <span id="paguAlertText"></span>
+        </div>
+
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Permasalahan (Kondisi Eksisting) *</label>
+          <textarea id="fPermasalahan" required rows="2" placeholder="Contoh: Paving rusak / Banjir" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl"></textarea>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Kelompok Sasaran *</label>
+            <input id="fSasaran" required type="text" placeholder="Warga RT 03 RW 04 (120 KK)" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl" />
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Alamat Lengkap / Lokasi *</label>
+            <input id="fLokasi" required type="text" placeholder="Jl. ... Oro-oro Dowo" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Keterangan</label>
+          <input id="fKeterangan" type="text" placeholder="Catatan tambahan / geotag" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl" />
+        </div>
+
+        <div class="pt-2 flex gap-2">
+          <button type="button" onclick="closeModal('formModal')" class="w-1/3 py-3 rounded-xl bg-slate-100 font-bold text-slate-600">Batal</button>
+          <button type="submit" class="w-2/3 py-3 rounded-xl bg-blue-800 hover:bg-blue-900 text-white font-bold shadow">Simpan Usulan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL VIEW DETAIL -->
+  <div id="detailModal" class="fixed inset-0 z-50 hidden bg-slate-900/65 backdrop-blur-xs flex items-end sm:items-center justify-center no-print">
+    <div class="bg-white w-full max-w-lg max-h-[90vh] rounded-t-3xl sm:rounded-3xl shadow-2xl flex flex-col overflow-hidden">
+      <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between">
+        <h3 class="font-bold text-base">Detail Usulan RKPD 2028</h3>
+        <button onclick="closeModal('detailModal')" class="w-8 h-8 rounded-full bg-white/15 flex items-center justify-center">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div id="detailBody" class="p-5 overflow-y-auto space-y-3 text-xs"></div>
+    </div>
+  </div>
+
+  <!-- MODAL PENGATURAN CLOUD SYNC (GOOGLE SHEETS / APPS SCRIPT) -->
+  <div id="cloudModal" class="fixed inset-0 z-50 hidden bg-slate-900/65 backdrop-blur-xs flex items-end sm:items-center justify-center no-print">
+    <div class="bg-white w-full max-w-lg max-h-[90vh] rounded-t-3xl sm:rounded-3xl shadow-2xl flex flex-col overflow-hidden">
+      <div class="px-5 py-4 bg-gradient-to-r from-slate-900 to-blue-900 text-white flex items-center justify-between">
+        <div>
+          <h3 class="font-bold text-base flex items-center gap-2"><i class="fa-solid fa-cloud-arrow-up text-sky-300"></i> Sinkronisasi Google Sheets</h3>
+          <p class="text-[11px] text-blue-200">Hubungkan ke URL Web App Google Apps Script (/exec)</p>
+        </div>
+        <button onclick="closeModal('cloudModal')" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center transition">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div class="p-5 overflow-y-auto space-y-4 text-xs">
+        <div id="cloudAlert" class="hidden p-3 rounded-xl text-xs font-semibold"></div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1.5">URL Web App Google Apps Script (berakhiran /exec)</label>
+          <input id="gasUrlInput" type="url" placeholder="https://script.google.com/macros/s/AKfycbzwbVCURYBYn2kwYYxxbLS6wXSZxo-M_YvFYMpANgQodBDtqzUSOFQSI2AvTRry4rXA/exec" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl font-mono text-[11px] focus:outline-none focus:border-blue-600 focus:bg-white transition" />
+          <p class="text-[10px] text-slate-500 mt-1">URL disimpan di browser (localStorage). Untuk permanen di GitHub Pages, tempel juga ke variabel <b>DEFAULT_GAS_URL</b> di dalam kode HTML.</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button onclick="saveGasUrl()" class="flex-1 py-2.5 rounded-xl bg-blue-800 hover:bg-blue-900 text-white font-bold transition">
+            <i class="fa-solid fa-floppy-disk mr-1"></i> Simpan URL
+          </button>
+          <button onclick="pullFromCloud(true)" class="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold transition">
+            <i class="fa-solid fa-cloud-arrow-down mr-1"></i> Tarik Data (Pull)
+          </button>
+          <button onclick="pushAllToCloud()" class="flex-1 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold transition">
+            <i class="fa-solid fa-cloud-arrow-up mr-1"></i> Kirim Semua (Push)
+          </button>
+        </div>
+        <div class="pt-3 border-t border-slate-100">
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="font-bold text-slate-700">Kode Backend (Code.gs)</span>
+            <button onclick="copyCodeGs()" class="text-[11px] text-blue-700 font-bold hover:underline">
+              <i class="fa-regular fa-copy mr-1"></i> Salin Code.gs
+            </button>
+          </div>
+          <pre id="codeGsPreview" class="p-3 bg-slate-900 text-sky-200 rounded-xl text-[10px] overflow-x-auto max-h-40 font-mono leading-relaxed"></pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. KONFIGURASI WILAYAH KELURAHAN ORO-ORO DOWO
+    // =========================================================================
+    const KELURAHAN_CONFIG = {
+      "RW 01": 10,
+      "RW 02": 10,
+      "RW 03": 10,
+      "RW 04": 11,
+      "RW 05": 10,
+      "RW 06": 10,
+      "RW 07": 10,
+      "RW 08": 10,
+      "RW 09": 10,
+      "RW 10": 10
+    };
+
+    const RW_LIST = Object.keys(KELURAHAN_CONFIG);
+    const MAX_PAGU_RT_BERKELAS = 50000000;
+
+    // =========================================================================
+    // KONFIGURASI GOOGLE APPS SCRIPT (TEMPEL URL /exec DI SINI)
+    // =========================================================================
+    const DEFAULT_GAS_URL = ""; // Contoh: "https://script.google.com/macros/s/AKfycb.../exec"
+    const GAS_STORAGE_KEY = "oroorodowo_gas_url";
+
+    function getGasUrl() {
+      return (localStorage.getItem(GAS_STORAGE_KEY) || DEFAULT_GAS_URL || "").trim();
+    }
+
+    function getRtListForRw(rwName) {
+      const count = KELURAHAN_CONFIG[rwName] || 10;
+      const arr = [];
+      for (let i = 1; i <= count; i++) {
+        arr.push("RT " + String(i).padStart(2, "0"));
+      }
+      return arr;
+    }
+
+    // =========================================================================
+    // 2. AKUN LOGIN (ADMIN, RW, RT)
+    // =========================================================================
+    const USERS_DB = [
+      { username: "admin", password: "kelurahan2028", role: "ADMIN", label: "Admin Kelurahan Oro-oro Dowo", rw: "ALL", rt: "ALL" }
+    ];
+
+    RW_LIST.forEach(rw => {
+      const rwNum = rw.replace("RW ", "");
+      USERS_DB.push({ username: `rw${rwNum}`, password: "rw2028", role: "RW", label: `Ketua ${rw} Oro-oro Dowo`, rw, rt: "ALL" });
+      getRtListForRw(rw).forEach(rt => {
+        const rtNum = rt.replace("RT ", "");
+        USERS_DB.push({ username: `rt${rtNum}rw${rwNum}`, password: "rt2028", role: "RT", label: `Ketua ${rt} / ${rw}`, rw, rt });
+      });
+    });
+
+    let currentUser = null;
+    let usulanList = [];
+
+    // =========================================================================
+    // 3. KAMUS USULAN RKPD 2028
+    // =========================================================================
+    const TEMA_INFRA = "Peningkatan infrastruktur perkotaan dan penanganan permukiman kumuh";
+    const TEMA_KESEHATAN = "Kesehatan untuk semua";
+    const TEMA_EKONOMI = "Pertumbuhan ekonomi inklusif dalam rangka pengentasan kemiskinan dan pengurangan TPT";
+
+    const KAMUS_USULAN_DATA = [
+      { id: "L1-1", lampiran: "Lampiran I", no: 1, tema: TEMA_INFRA, uraian: "Peningkatan Saluran Drainase Perkotaan Cor Beton Manual K250 (Saluran Drainase Terbuka)", ketentuan: "Ukuran 80cm x 70 cm, tebal beton 15 cm.", satuan: "m¹", harga: 3858000, pd: "DPUPRPKP" },
+      { id: "L1-7", lampiran: "Lampiran I", no: 7, tema: TEMA_INFRA, uraian: "Peningkatan Saluran Drainase Perkotaan Box Culvert Monolit 60 x 60 cm", ketentuan: "Sesuai Masterplan Drainase.", satuan: "m¹", harga: 4725000, pd: "DPUPRPKP" },
+      { id: "L1-137", lampiran: "Lampiran I", no: 137, tema: TEMA_INFRA, uraian: "Rehabilitasi Ringan Bangunan Gedung Sederhana", ketentuan: "Balai RW/Posyandu/PAUD.", satuan: "m²", harga: 1095800, pd: "Kecamatan" },
+      { id: "L2-1", lampiran: "Lampiran II", no: 1, tema: TEMA_INFRA, uraian: "Pavingisasi K250", ketentuan: "Paving blok K250 luas total < 400 m².", satuan: "m²", harga: 427200, pd: "Kelurahan" },
+      { id: "L2-2", lampiran: "Lampiran II", no: 2, tema: TEMA_INFRA, uraian: "Pavingisasi K300", ketentuan: "Paving blok K300 luas total < 400 m².", satuan: "m²", harga: 445800, pd: "Kelurahan" },
+      { id: "L2-7", lampiran: "Lampiran II", no: 7, tema: TEMA_INFRA, uraian: "Gorong-gorong Tipe I (Ukuran diameter 20 cm-40 cm)", ketentuan: "Saluran drainase lingkungan < 300 m.", satuan: "m¹", harga: 750300, pd: "Kelurahan" },
+      { id: "L2-17", lampiran: "Lampiran II", no: 17, tema: TEMA_INFRA, uraian: "Rabat Beton", ketentuan: "Padat karya; luas < 300 m².", satuan: "m²", harga: 550000, pd: "Kelurahan" },
+      { id: "L2-20", lampiran: "Lampiran II", no: 20, tema: TEMA_INFRA, uraian: "Pengadaan CCTV Outdoor Keamanan Lingkungan", ketentuan: "Maks 4 unit/RT; berbasis internet.", satuan: "Unit", harga: 1075700, pd: "Kelurahan" },
+      { id: "L2-21", lampiran: "Lampiran II", no: 21, tema: TEMA_INFRA, uraian: "Pengadaan Penerangan Jalan Lingkungan (PJL)", ketentuan: "Solar cell 40-60 watt.", satuan: "Titik", harga: 5841100, pd: "Kelurahan" },
+      { id: "L2-29", lampiran: "Lampiran II", no: 29, tema: TEMA_INFRA, uraian: "Pengadaan Tong Sampah 3 Pilah", ketentuan: "Belum pernah menerima dalam 2 tahun terakhir.", satuan: "Unit", harga: 1244400, pd: "DLH" },
+      { id: "L2-31", lampiran: "Lampiran II", no: 31, tema: TEMA_INFRA, uraian: "Penataan Taman Lingkungan", ketentuan: "Barang pendukung taman.", satuan: "Paket", harga: 2500000, pd: "Kelurahan" },
+      { id: "L2-33", lampiran: "Lampiran II", no: 33, tema: TEMA_INFRA, uraian: "Pengadaan APAR", ketentuan: "Lokasi fasum; maks 1 unit/RT.", satuan: "Unit", harga: 2755200, pd: "Satpol PP" },
+      { id: "L2-37", lampiran: "Lampiran II", no: 37, tema: TEMA_INFRA, uraian: "Pengadaan Mesin Pencacah Sampah Sisa Organik", ketentuan: "Maks 1 unit/RT.", satuan: "Unit", harga: 9465000, pd: "Kelurahan" },
+      { id: "L2-38", lampiran: "Lampiran II", no: 38, tema: TEMA_EKONOMI, uraian: "Sosialisasi Ketahanan Sosial Keluarga dan Lingkungan", ketentuan: "Minimal 15 peserta/RT.", satuan: "Orang", harga: 385000, pd: "Kelurahan" },
+      { id: "L2-39", lampiran: "Lampiran II", no: 39, tema: TEMA_EKONOMI, uraian: "Pelatihan Usaha Mikro", ketentuan: "Minimal 10 peserta/RT.", satuan: "Orang", harga: 588000, pd: "Kelurahan" }
+    ];
+
+    function formatRupiah(num) {
+      return "Rp " + Number(num || 0).toLocaleString("id-ID");
+    }
+
+    function formatTagUsulan(uraian, jalur) {
+      const clean = (uraian || "").trim().replace(/\s+/g, "_");
+      if (clean.startsWith("#")) return clean;
+      const prefix = jalur === "RT Berkelas" ? "#RTB_" : "#USL_";
+      return prefix + clean;
+    }
+
+    // =========================================================================
+    // 4. LOGIN & SESSION
+    // =========================================================================
+    function handleLogin(e) {
+      e.preventDefault();
+      const u = document.getElementById("loginUsername").value.trim().toLowerCase();
+      const p = document.getElementById("loginPassword").value.trim();
+      const found = USERS_DB.find(acc => acc.username === u && acc.password === p);
+      if (!found) {
+        document.getElementById("loginError").classList.remove("hidden");
+        document.getElementById("loginErrorText").textContent = "Username atau password tidak cocok.";
+        return;
+      }
+      document.getElementById("loginError").classList.add("hidden");
+      currentUser = found;
+      localStorage.setItem("oroorodowo_session", JSON.stringify(found));
+      applyUserSession();
+    }
+
+    function handleLogout() {
+      if (!confirm("Keluar dari akun " + currentUser.label + "?")) return;
+      currentUser = null;
+      localStorage.removeItem("oroorodowo_session");
+      document.getElementById("appContainer").classList.add("hidden");
+      document.getElementById("loginScreen").classList.remove("hidden");
+      document.getElementById("loginPassword").value = "";
+    }
+
+    function applyUserSession() {
+      document.getElementById("loginScreen").classList.add("hidden");
+      document.getElementById("appContainer").classList.remove("hidden");
+      document.getElementById("headerUserBadge").innerHTML = `<i class="fa-solid fa-user-check mr-1"></i> ${currentUser.label}`;
+
+      if (currentUser.role === "ADMIN") {
+        document.getElementById("headerSubScope").textContent = "Akses Penuh • Seluruh RW (RW 01 – RW 10) Kel. Oro-oro Dowo";
+        document.getElementById("statScopeLabel").textContent = "Seluruh Kel. Oro-oro Dowo";
+      } else if (currentUser.role === "RW") {
+        document.getElementById("headerSubScope").textContent = `Akses Wilayah • ${currentUser.rw} (${KELURAHAN_CONFIG[currentUser.rw]} RT)`;
+        document.getElementById("statScopeLabel").textContent = `Lingkup ${currentUser.rw}`;
+      } else {
+        document.getElementById("headerSubScope").textContent = `Akses Wilayah • ${currentUser.rt} / ${currentUser.rw}`;
+        document.getElementById("statScopeLabel").textContent = `${currentUser.rt} / ${currentUser.rw}`;
+      }
+
+      populateLocationDropdownsByRole();
+      refreshAllViews();
+      updateCloudStatusUI();
+      if (getGasUrl()) pullFromCloud(false);
+      switchTab("dashboard");
+    }
+
+    function getScopedUsulanList() {
+      if (!currentUser) return [];
+      if (currentUser.role === "ADMIN") return usulanList;
+      if (currentUser.role === "RW") return usulanList.filter(i => i.rw === currentUser.rw);
+      return usulanList.filter(i => i.rw === currentUser.rw && i.rt === currentUser.rt);
+    }
+
+    function populateLocationDropdownsByRole() {
+      const filterRW = document.getElementById("filterRW");
+      const formFilterRW = document.getElementById("formFilterRW");
+      const fRw = document.getElementById("fRw");
+
+      if (currentUser.role === "ADMIN") {
+        filterRW.innerHTML = `<option value="ALL">Semua RW (01 - 10)</option>` + RW_LIST.map(rw => `<option value="${rw}">${rw}</option>`).join("");
+        formFilterRW.innerHTML = `<option value="ALL">Seluruh RW</option>` + RW_LIST.map(rw => `<option value="${rw}">${rw}</option>`).join("");
+        fRw.innerHTML = RW_LIST.map(rw => `<option value="${rw}">${rw}</option>`).join("");
+        filterRW.disabled = formFilterRW.disabled = fRw.disabled = false;
+      } else {
+        filterRW.innerHTML = formFilterRW.innerHTML = fRw.innerHTML = `<option value="${currentUser.rw}">${currentUser.rw}</option>`;
+        filterRW.disabled = formFilterRW.disabled = fRw.disabled = true;
+      }
+
+      onFilterRwChange();
+      onFormFilterRwChange();
+      onFormModalRwChange();
+    }
+
+    function onFilterRwChange() {
+      const rw = document.getElementById("filterRW").value;
+      const filterRT = document.getElementById("filterRT");
+      if (currentUser.role === "RT") {
+        filterRT.innerHTML = `<option value="${currentUser.rt}">${currentUser.rt}</option>`;
+        filterRT.disabled = true;
+      } else if (rw === "ALL") {
+        filterRT.innerHTML = `<option value="ALL">Semua RT</option>`;
+        filterRT.disabled = false;
+      } else {
+        filterRT.innerHTML = `<option value="ALL">Semua RT (${rw})</option><option value="Lintas RT">Lintas RT</option>` +
+          getRtListForRw(rw).map(rt => `<option value="${rt}">${rt}</option>`).join("");
+        filterRT.disabled = false;
+      }
+      renderList();
+    }
+
+    function onFormFilterRwChange() {
+      const rw = document.getElementById("formFilterRW").value;
+      const formFilterRT = document.getElementById("formFilterRT");
+      if (currentUser.role === "RT") {
+        formFilterRT.innerHTML = `<option value="${currentUser.rt}">${currentUser.rt}</option>`;
+        formFilterRT.disabled = true;
+      } else if (rw === "ALL") {
+        formFilterRT.innerHTML = `<option value="ALL">Semua RT</option>`;
+        formFilterRT.disabled = false;
+      } else {
+        const rts = getRtListForRw(rw);
+        formFilterRT.innerHTML = `<option value="ALL">Semua RT (${rw})</option>` +
+          rts.map(rt => `<option value="${rt}">${rt}</option>`).join("") +
+          `<option value="Lintas RT">Lintas RT</option>`;
+        if (currentUser.role === "RW" && rts.length > 0) {
+          formFilterRT.value = rts[0];
+        }
+        formFilterRT.disabled = false;
+      }
+      renderFormPreview();
+    }
+
+    function onFormModalRwChange() {
+      const rw = document.getElementById("fRw").value;
+      const fRt = document.getElementById("fRt");
+      if (currentUser.role === "RT") {
+        fRt.innerHTML = `<option value="${currentUser.rt}">${currentUser.rt}</option>`;
+        fRt.disabled = true;
+      } else {
+        fRt.innerHTML = getRtListForRw(rw).map(rt => `<option value="${rt}">${rt}</option>`).join("") +
+          `<option value="Lintas RT">Lintas RT (${rw})</option>`;
+        fRt.disabled = false;
+      }
+      checkPaguWarning();
+    }
+
+    // =========================================================================
+    // 5. INIT & SEED DATA
+    // =========================================================================
+    function initApp() {
+      const saved = localStorage.getItem("oroorodowo_usulan_data");
+      if (saved) {
+        usulanList = JSON.parse(saved);
+      } else {
+        usulanList = [
+          {
+            id: "USL-SEED-1",
+            created_at: new Date().toISOString(),
+            jalur: "RT Berkelas",
+            rw: "RW 04",
+            rt: "RT 03",
+            prioritas: "P1",
+            permasalahan: "Paving rusak",
+            kode_sub: "L2-1",
+            uraian_usulan: "Pavingisasi K250",
+            opd: "Kelurahan",
+            volume: 60,
+            satuan: "m²",
+            harga_satuan: 427200,
+            total_biaya: 25632000,
+            sasaran: "Warga RT 03 RW 04",
+            lokasi: "Gang III RT 03 RW 04",
+            keterangan: "Prioritas utama",
+            status: "Disepakati Rembug RW"
+          },
+          {
+            id: "USL-SEED-2",
+            created_at: new Date().toISOString(),
+            jalur: "RT Berkelas",
+            rw: "RW 04",
+            rt: "RT 03",
+            prioritas: "P2",
+            permasalahan: "Banjir / genangan",
+            kode_sub: "L2-7",
+            uraian_usulan: "Gorong-gorong Tipe I",
+            opd: "Kelurahan",
+            volume: 12,
+            satuan: "m¹",
+            harga_satuan: 750300,
+            total_biaya: 9003600,
+            sasaran: "Warga RT 03 RW 04",
+            lokasi: "Jl. B.S Riadi Gg 5",
+            keterangan: "Saluran tersumbat",
+            status: "Usulan Rembug RT"
+          }
+        ];
+        saveLocal();
+      }
+
+      populateKamusDropdowns();
+      const savedSession = localStorage.getItem("oroorodowo_session");
+      if (savedSession) {
+        currentUser = JSON.parse(savedSession);
+        applyUserSession();
+      }
+    }
+
+    function saveLocal() {
+      localStorage.setItem("oroorodowo_usulan_data", JSON.stringify(usulanList));
+    }
+
+    const CODE_GS_TEMPLATE = `const SHEET_NAME = 'Usulan';
+const HEADERS = ['id','created_at','jalur','rw','rt','prioritas','permasalahan','kode_sub','uraian_usulan','opd','volume','satuan','harga_satuan','total_biaya','sasaran','lokasi','keterangan','status'];
+
+function getSheet() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let sh = ss.getSheetByName(SHEET_NAME);
+  if (!sh) {
+    sh = ss.insertSheet(SHEET_NAME);
+    sh.appendRow(HEADERS);
+  }
+  return sh;
+}
+
+function doGet(e) {
+  const sh = getSheet();
+  const rows = sh.getDataRange().getValues();
+  if (rows.length <= 1) return jsonResponse({ ok: true, items: [] });
+  const items = rows.slice(1).filter(r => r[0]).map(r => {
+    const obj = {};
+    HEADERS.forEach((h, i) => obj[h] = r[i]);
+    return obj;
+  });
+  return jsonResponse({ ok: true, items });
+}
+
+function doPost(e) {
+  const body = JSON.parse(e.postData.contents || '{}');
+  const sh = getSheet();
+  const action = body.action || 'upsert';
+
+  if (action === 'delete' && body.id) {
+    const ids = sh.getRange(2, 1, Math.max(1, sh.getLastRow() - 1), 1).getValues().flat();
+    const idx = ids.indexOf(body.id);
+    if (idx > -1) sh.deleteRow(idx + 2);
+    return jsonResponse({ ok: true });
+  }
+
+  if (action === 'replaceAll' && Array.isArray(body.items)) {
+    sh.clearContents();
+    sh.appendRow(HEADERS);
+    body.items.forEach(item => sh.appendRow(HEADERS.map(h => item[h] !== undefined ? item[h] : '')));
+    return jsonResponse({ ok: true, count: body.items.length });
+  }
+
+  const item = body.item || body;
+  const rowData = HEADERS.map(h => item[h] !== undefined ? item[h] : '');
+  const lastRow = sh.getLastRow();
+  if (lastRow > 1) {
+    const ids = sh.getRange(2, 1, lastRow - 1, 1).getValues().flat();
+    const idx = ids.indexOf(item.id);
+    if (idx > -1) {
+      sh.getRange(idx + 2, 1, 1, HEADERS.length).setValues([rowData]);
+      return jsonResponse({ ok: true, mode: 'updated' });
+    }
+  }
+  sh.appendRow(rowData);
+  return jsonResponse({ ok: true, mode: 'inserted' });
+}
+
+function jsonResponse(obj) {
+  return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
+}`;
+
+    function updateCloudStatusUI() {
+      const url = getGasUrl();
+      const icon = document.getElementById("cloudIcon");
+      const label = document.getElementById("cloudStatusLabel");
+      if (!icon || !label) return;
+      if (url) {
+        icon.className = "fa-solid fa-cloud text-emerald-300";
+        label.textContent = "Terkoneksi";
+      } else {
+        icon.className = "fa-solid fa-cloud text-slate-300";
+        label.textContent = "Cloud Sync";
+      }
+    }
+
+    function openCloudModal() {
+      document.getElementById("gasUrlInput").value = getGasUrl();
+      document.getElementById("codeGsPreview").textContent = CODE_GS_TEMPLATE;
+      document.getElementById("cloudAlert").classList.add("hidden");
+      document.getElementById("cloudModal").classList.remove("hidden");
+    }
+
+    function showCloudAlert(msg, isError = false) {
+      const el = document.getElementById("cloudAlert");
+      el.textContent = msg;
+      el.className = isError
+        ? "p-3 rounded-xl text-xs font-semibold bg-rose-50 border border-rose-200 text-rose-700"
+        : "p-3 rounded-xl text-xs font-semibold bg-emerald-50 border border-emerald-200 text-emerald-700";
+    }
+
+    function saveGasUrl() {
+      const val = document.getElementById("gasUrlInput").value.trim();
+      if (val && !val.startsWith("https://script.google.com/")) {
+        showCloudAlert("URL harus diawali https://script.google.com/ dan berakhiran /exec", true);
+        return;
+      }
+      localStorage.setItem(GAS_STORAGE_KEY, val);
+      updateCloudStatusUI();
+      showCloudAlert(val ? "URL Google Apps Script berhasil disimpan!" : "URL dihapus (mode lokal saja).");
+    }
+
+    async function pullFromCloud(showFeedback = true) {
+      const url = getGasUrl();
+      if (!url) {
+        if (showFeedback) showCloudAlert("Masukkan & simpan URL Apps Script terlebih dahulu.", true);
+        return;
+      }
+      try {
+        const res = await fetch(`${url}?action=list&_t=${Date.now()}`);
+        const data = await res.json();
+        if (Array.isArray(data.items)) {
+          usulanList = data.items;
+          saveLocal();
+          refreshAllViews();
+          if (showFeedback) showCloudAlert(`Berhasil menarik ${data.items.length} usulan dari Google Sheets.`);
+        } else if (showFeedback) {
+          showCloudAlert("Format respons Google Sheets tidak sesuai.", true);
+        }
+      } catch (err) {
+        if (showFeedback) showCloudAlert("Gagal menarik data. Cek URL (/exec) dan akses 'Anyone'.", true);
+      }
+    }
+
+    async function pushToCloud(payload) {
+      const url = getGasUrl();
+      if (!url) return;
+      try {
+        await fetch(url, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload)
+        });
+      } catch (err) {
+        console.warn("Cloud sync error:", err);
+      }
+    }
+
+    async function pushAllToCloud() {
+      const url = getGasUrl();
+      if (!url) {
+        showCloudAlert("Masukkan & simpan URL Apps Script terlebih dahulu.", true);
+        return;
+      }
+      try {
+        await pushToCloud({ action: "replaceAll", items: usulanList });
+        showCloudAlert(`Berhasil mengirim ${usulanList.length} data ke Google Sheets.`);
+      } catch (err) {
+        showCloudAlert("Gagal mengirim data ke Google Sheets.", true);
+      }
+    }
+
+    function copyCodeGs() {
+      navigator.clipboard.writeText(CODE_GS_TEMPLATE).then(() => {
+        showCloudAlert("Kode Code.gs berhasil disalin! Tempel di Extensions → Apps Script.");
+      });
+    }
+
+    function refreshAllViews() {
+      renderDashboard();
+      renderList();
+      renderFormPreview();
+      renderKamus();
+    }
+
+    function switchTab(tab) {
+      ["dashboard", "list", "form", "kamus"].forEach(t => {
+        document.getElementById("view-" + t).classList.add("hidden");
+        const btn = document.getElementById("nav-" + t);
+        btn.classList.remove("text-blue-800", "font-bold");
+        btn.classList.add("text-slate-400", "font-medium");
+      });
+      document.getElementById("view-" + tab).classList.remove("hidden");
+      const activeBtn = document.getElementById("nav-" + tab);
+      activeBtn.classList.remove("text-slate-400", "font-medium");
+      activeBtn.classList.add("text-blue-800", "font-bold");
+      if (tab === "form") renderFormPreview();
+    }
+
+    // =========================================================================
+    // 6. DASHBOARD & LIST
+    // =========================================================================
+    function renderDashboard() {
+      const scoped = getScopedUsulanList();
+      const totalBudget = scoped.reduce((a, b) => a + Number(b.total_biaya || 0), 0);
+      const rtbItems = scoped.filter(i => i.jalur === "RT Berkelas");
+      const rtbBudget = rtbItems.reduce((a, b) => a + Number(b.total_biaya || 0), 0);
+      const nonRtbItems = scoped.filter(i => i.jalur !== "RT Berkelas");
+      const nonRtbBudget = nonRtbItems.reduce((a, b) => a + Number(b.total_biaya || 0), 0);
+
+      document.getElementById("statTotalCount").textContent = scoped.length;
+      document.getElementById("statTotalBudget").textContent = formatRupiah(totalBudget);
+      document.getElementById("statRtBerkelas").textContent = formatRupiah(rtbBudget);
+      document.getElementById("statRtBerkelasCount").textContent = `${rtbItems.length} Usulan (Max 50Jt/RT)`;
+      document.getElementById("statMusrenPokir").textContent = formatRupiah(nonRtbBudget);
+      document.getElementById("statMusrenPokirCount").textContent = `${nonRtbItems.length} Usulan`;
+
+      const jalurs = [
+        { name: "RT Berkelas", color: "bg-sky-50/80 border-sky-200 text-sky-900", icon: "fa-house-flag text-sky-600" },
+        { name: "Musrenbang Kelurahan", color: "bg-blue-50/80 border-blue-200 text-blue-900", icon: "fa-users-gear text-blue-700" },
+        { name: "Pokir DPRD", color: "bg-indigo-50/80 border-indigo-200 text-indigo-900", icon: "fa-landmark text-indigo-700" }
+      ];
+      document.getElementById("jalurBreakdown").innerHTML = jalurs.map(j => {
+        const subset = scoped.filter(i => i.jalur === j.name);
+        const sum = subset.reduce((a, b) => a + Number(b.total_biaya || 0), 0);
+        return `<div class="p-3.5 rounded-xl border ${j.color}"><div class="flex items-center justify-between font-bold"><span><i class="fa-solid ${j.icon} mr-1.5"></i> ${j.name}</span><span class="bg-white px-2 py-0.5 rounded-full text-[11px]">${subset.length} item</span></div><p class="text-sm font-extrabold mt-1.5">${formatRupiah(sum)}</p></div>`;
+      }).join("");
+
+      const container = document.getElementById("rtProgressList");
+      if (currentUser.role === "ADMIN") {
+        document.getElementById("monitoringTitle").textContent = "Monitoring Pagu RT Berkelas per RW (RW 01 – RW 10)";
+        container.innerHTML = RW_LIST.map(rw => {
+          const rwItems = rtbItems.filter(i => i.rw === rw);
+          const used = rwItems.reduce((a, b) => a + Number(b.total_biaya || 0), 0);
+          const maxRw = KELURAHAN_CONFIG[rw] * MAX_PAGU_RT_BERKELAS;
+          const pct = Math.min(100, Math.round((used / maxRw) * 100));
+          return `<div onclick="jumpToScope('${rw}', 'ALL')" class="cursor-pointer p-3 rounded-xl bg-slate-50 hover:bg-blue-50/60 border border-slate-200 transition"><div class="flex justify-between text-xs font-bold"><span>${rw} <span class="text-slate-400 font-normal">(${KELURAHAN_CONFIG[rw]} RT)</span></span><span class="text-blue-900">${formatRupiah(used)}</span></div><div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden mt-1.5"><div class="h-full bg-blue-700" style="width:${pct}%"></div></div><div class="flex justify-between text-[10px] mt-1 text-slate-500"><span>${rwItems.length} usulan</span><span>${pct}%</span></div></div>`;
+        }).join("");
+      } else {
+        const targetRtList = currentUser.role === "RW" ? getRtListForRw(currentUser.rw) : [currentUser.rt];
+        document.getElementById("monitoringTitle").textContent = `Monitoring Pagu RT Berkelas (${currentUser.rw})`;
+        container.innerHTML = targetRtList.map(rt => {
+          const rtItems = rtbItems.filter(i => i.rw === currentUser.rw && i.rt === rt);
+          const used = rtItems.reduce((a, b) => a + Number(b.total_biaya || 0), 0);
+          const pct = Math.min(100, Math.round((used / MAX_PAGU_RT_BERKELAS) * 100));
+          const over = used > MAX_PAGU_RT_BERKELAS;
+          return `<div onclick="jumpToScope('${currentUser.rw}', '${rt}')" class="cursor-pointer p-3 rounded-xl bg-slate-50 hover:bg-blue-50/60 border border-slate-200 transition"><div class="flex justify-between text-xs font-bold"><span>${rt} <span class="text-slate-400 font-normal">(${rtItems.length})</span></span><span class="${over ? 'text-rose-600' : 'text-blue-900'}">${formatRupiah(used)}</span></div><div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden mt-1.5"><div class="h-full ${over ? 'bg-rose-600' : 'bg-blue-700'}" style="width:${pct}%"></div></div><div class="flex justify-between text-[10px] mt-1 ${over ? 'text-rose-600 font-bold' : 'text-slate-500'}"><span>${over ? 'Melebihi Pagu!' : 'Sisa: ' + formatRupiah(MAX_PAGU_RT_BERKELAS - used)}</span><span>${pct}%</span></div></div>`;
+        }).join("");
+      }
+    }
+
+    function jumpToScope(rw, rt) {
+      document.getElementById("filterRW").value = rw;
+      onFilterRwChange();
+      document.getElementById("filterRT").value = rt;
+      switchTab("list");
+      renderList();
+    }
+
+    function renderList() {
+      const q = document.getElementById("searchInput").value.toLowerCase();
+      const fRw = document.getElementById("filterRW").value;
+      const fRt = document.getElementById("filterRT").value;
+      const fJalur = document.getElementById("filterJalur").value;
+
+      const filtered = getScopedUsulanList().filter(item =>
+        (fRw === "ALL" || item.rw === fRw) &&
+        (fRt === "ALL" || item.rt === fRt) &&
+        (fJalur === "ALL" || item.jalur === fJalur) &&
+        (!q || (item.uraian_usulan || "").toLowerCase().includes(q) || (item.permasalahan || "").toLowerCase().includes(q) || (item.lokasi || "").toLowerCase().includes(q))
+      );
+
+      const container = document.getElementById("usulanContainer");
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="bg-white p-8 rounded-2xl text-center border border-blue-100"><p class="text-xs font-semibold text-slate-500">Belum ada usulan pada filter ini.</p></div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map(item => `
+        <div class="bg-white p-4 rounded-2xl shadow-sm border border-blue-100 space-y-2.5">
+          <div class="flex items-start justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="px-2.5 py-0.5 rounded-md bg-slate-900 text-white text-[10px] font-bold">${item.rt} / ${item.rw}</span>
+              <span class="px-2.5 py-0.5 rounded-md bg-sky-100 text-sky-900 text-[10px] font-bold">${item.jalur}</span>
+              <span class="px-2.5 py-0.5 rounded-md bg-amber-100 text-amber-800 text-[10px] font-bold">${item.prioritas}</span>
+            </div>
+            <span class="text-[10px] font-semibold text-blue-800 bg-blue-50 px-2.5 py-0.5 rounded-full">${item.status}</span>
+          </div>
+          <div>
+            <h3 class="text-sm font-bold text-slate-800">${item.uraian_usulan}</h3>
+            <p class="text-[11px] text-slate-500 mt-0.5">${item.permasalahan}</p>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100 text-xs">
+            <div>
+              <span class="text-[10px] text-slate-400 block">Vol: ${item.volume} ${item.satuan} × ${formatRupiah(item.harga_satuan)}</span>
+              <span class="font-extrabold text-blue-800 text-sm">${formatRupiah(item.total_biaya)}</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button onclick="viewDetail('${item.id}')" class="px-2.5 py-1.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-semibold"><i class="fa-solid fa-eye"></i></button>
+              <button onclick="editUsulan('${item.id}')" class="px-2.5 py-1.5 rounded-xl bg-blue-50 text-blue-800 border border-blue-200 text-xs font-semibold"><i class="fa-solid fa-pen-to-square"></i> Edit</button>
+              <button onclick="deleteUsulan('${item.id}')" class="px-2.5 py-1.5 rounded-xl bg-rose-50 text-rose-700 border border-rose-200 text-xs font-semibold"><i class="fa-solid fa-trash"></i></button>
+            </div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    // =========================================================================
+    // 7. FORM 1.3 RENDER (SESUAI FOTO TERLAMPIR)
+    // =========================================================================
+    function getFilteredFormItems() {
+      const fJalur = document.getElementById("formFilterJalur").value;
+      const fRw = document.getElementById("formFilterRW").value;
+      const fRt = document.getElementById("formFilterRT").value;
+      return getScopedUsulanList()
+        .filter(item =>
+          (fJalur === "ALL" || item.jalur === fJalur) &&
+          (fRw === "ALL" || item.rw === fRw) &&
+          (fRt === "ALL" || item.rt === fRt)
+        )
+        .sort((a, b) => (a.prioritas || "").localeCompare(b.prioritas || ""));
+    }
+
+    function renderFormPreview() {
+      const fJalur = document.getElementById("formFilterJalur").value;
+      const fRw = document.getElementById("formFilterRW").value;
+      const fRt = document.getElementById("formFilterRT").value;
+
+      const rtClean = fRt === "ALL" ? "Semua RT" : fRt.replace("RT ", "");
+      const rwClean = fRw === "ALL" ? "Semua RW" : fRw.replace("RW ", "");
+      document.getElementById("docRtLabel").textContent = fRt === "ALL" ? "Semua RT" : fRt;
+      document.getElementById("docRwLabel").textContent = fRw === "ALL" ? "Semua RW" : fRw;
+
+      document.getElementById("docFormTitle").innerHTML =
+        fJalur === "RT Berkelas"
+          ? "REKAPITULASI DAFTAR USULAN<br/>RT BERKELAS"
+          : `REKAPITULASI DAFTAR USULAN<br/>${fJalur.toUpperCase()}`;
+
+      // Tanda tangan
+      const namaKetuaRt = (document.getElementById("ttdKetuaRt").value || "").trim();
+      const namaSekRt = (document.getElementById("ttdSekretarisRt").value || "").trim();
+      const namaKetuaRw = (document.getElementById("ttdKetuaRw").value || "").trim();
+
+      document.getElementById("docTitleKetuaRt").textContent = `Ketua RT ${rtClean},`;
+      document.getElementById("docTitleSekretarisRt").textContent = `Sekretaris RT ${rtClean},`;
+      document.getElementById("docTitleKetuaRw").textContent = `Ketua RW ${rwClean},`;
+
+      document.getElementById("docSignKetuaRt").textContent = namaKetuaRt ? `( ${namaKetuaRt} )` : "( .................................... )";
+      document.getElementById("docSignSekretarisRt").textContent = namaSekRt ? `( ${namaSekRt} )` : "( .................................... )";
+      document.getElementById("docSignKetuaRw").textContent = namaKetuaRw ? `( ${namaKetuaRw} )` : "( .................................... )";
+
+      const months = ["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
+      const d = new Date();
+      document.getElementById("docPrintDate").textContent = `Malang, ${d.getDate()} ${months[d.getMonth()]} ${d.getFullYear()}`;
+
+      const items = getFilteredFormItems();
+      const tbody = document.getElementById("docTableBody");
+      const tfoot = document.getElementById("docTableFoot");
+
+      if (items.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="11" class="border border-slate-900 p-4 text-center text-slate-500 italic">Belum ada data usulan pada filter ini.</td></tr>`;
+        tfoot.innerHTML = `
+          <tr>
+            <td class="border border-slate-900 px-2 py-1.5 text-center font-semibold">dst.</td>
+            <td colspan="10" class="border border-slate-900 px-2 py-1.5"></td>
+          </tr>
+          <tr class="font-bold">
+            <td colspan="2" class="border border-slate-900 px-2 py-1.5">Total Biaya</td>
+            <td colspan="9" class="border border-slate-900 px-2 py-1.5 text-right">Rp 0</td>
+          </tr>
+        `;
+        return;
+      }
+
+      let grandTotal = 0;
+      tbody.innerHTML = items.map((item, idx) => {
+        grandTotal += Number(item.total_biaya || 0);
+        return `
+          <tr>
+            <td class="border border-slate-900 px-1.5 py-1.5 text-center align-top font-semibold">${idx + 1}.<br/><span class="text-[9px]">${item.prioritas}</span></td>
+            <td class="border border-slate-900 px-2 py-1.5 align-top">${item.permasalahan}</td>
+            <td class="border border-slate-900 px-2 py-1.5 align-top font-medium">${formatTagUsulan(item.uraian_usulan, item.jalur)}</td>
+            <td class="border border-slate-900 px-1.5 py-1.5 text-center align-top">${item.volume}</td>
+            <td class="border border-slate-900 px-1.5 py-1.5 text-center align-top">${item.satuan}</td>
+            <td class="border border-slate-900 px-2 py-1.5 text-right align-top">${formatRupiah(item.harga_satuan)}</td>
+            <td class="border border-slate-900 px-2 py-1.5 text-right align-top font-semibold">${formatRupiah(item.total_biaya)}</td>
+            <td class="border border-slate-900 px-2 py-1.5 align-top">${item.sasaran}</td>
+            <td class="border border-slate-900 px-2 py-1.5 align-top">${item.lokasi}</td>
+            <td class="border border-slate-900 px-2 py-1.5 align-top">${item.opd}</td>
+            <td class="border border-slate-900 px-2 py-1.5 align-top">${item.keterangan || "-"}</td>
+          </tr>
+        `;
+      }).join("");
+
+      tfoot.innerHTML = `
+        <tr>
+          <td class="border border-slate-900 px-2 py-1.5 text-center font-semibold">dst.</td>
+          <td colspan="10" class="border border-slate-900 px-2 py-1.5"></td>
+        </tr>
+        <tr class="font-bold bg-slate-50">
+          <td colspan="2" class="border border-slate-900 px-2 py-1.5">Total Biaya</td>
+          <td colspan="4" class="border border-slate-900 px-2 py-1.5"></td>
+          <td class="border border-slate-900 px-2 py-1.5 text-right">${formatRupiah(grandTotal)}</td>
+          <td colspan="4" class="border border-slate-900 px-2 py-1.5"></td>
+        </tr>
+      `;
+    }
+
+    function exportExcel() {
+      const items = getFilteredFormItems();
+      const rows = items.map((u, idx) => ({
+        "No. (Prioritas)": `${idx + 1}. (${u.prioritas})`,
+        "Permasalahan": u.permasalahan,
+        "Uraian Usulan": formatTagUsulan(u.uraian_usulan, u.jalur),
+        "Volume": u.volume,
+        "Satuan": u.satuan,
+        "Harga per Satuan": u.harga_satuan,
+        "Subtotal Biaya": u.total_biaya,
+        "Kelompok Sasaran": u.sasaran,
+        "Alamat lengkap/Lokasi": u.lokasi,
+        "Perangkat Daerah Pengampu": u.opd,
+        "Keterangan": u.keterangan || ""
+      }));
+      const ws = XLSX.utils.json_to_sheet(rows);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, "Form 1.3");
+      XLSX.writeFile(wb, "Form_1_3_Rembug_RT_Oro_oro_Dowo.xlsx");
+    }
+
+    function exportPDF() {
+      const element = document.getElementById("printableDocument");
+      html2pdf().set({
+        margin: [8, 8, 8, 8],
+        filename: "Form_1_3_Rembug_RT_Oro_oro_Dowo.pdf",
+        image: { type: "jpeg", quality: 0.98 },
+        html2canvas: { scale: 2, useCORS: true },
+        jsPDF: { unit: "mm", format: "a4", orientation: "landscape" }
+      }).from(element).save();
+    }
+
+    // =========================================================================
+    // 8. KAMUS & MODAL CRUD
+    // =========================================================================
+    function populateKamusDropdowns() {
+      const fSelect = document.getElementById("fKamusSelect");
+      const opdFilter = document.getElementById("kamusOpdFilter");
+      const opds = [...new Set(KAMUS_USULAN_DATA.map(k => k.pd))];
+      opds.forEach(pd => {
+        opdFilter.innerHTML += `<option value="${pd}">${pd}</option>`;
+        const group = document.createElement("optgroup");
+        group.label = pd;
+        KAMUS_USULAN_DATA.forEach((item, idx) => {
+          if (item.pd === pd) {
+            const opt = document.createElement("option");
+            opt.value = idx;
+            opt.textContent = `[${item.lampiran} • ${item.id}] ${item.uraian} (${formatRupiah(item.harga)}/${item.satuan})`;
+            group.appendChild(opt);
+          }
+        });
+        fSelect.appendChild(group);
+      });
+    }
+
+    function renderKamus() {
+      const q = document.getElementById("kamusSearch").value.toLowerCase();
+      const lampiran = document.getElementById("kamusLampiranFilter").value;
+      const pd = document.getElementById("kamusOpdFilter").value;
+      const list = KAMUS_USULAN_DATA.map((k, idx) => ({ ...k, idx })).filter(k =>
+        (lampiran === "ALL" || k.lampiran === lampiran) &&
+        (pd === "ALL" || k.pd === pd) &&
+        (!q || (k.uraian || "").toLowerCase().includes(q) || (k.ketentuan || "").toLowerCase().includes(q))
+      );
+      document.getElementById("kamusList").innerHTML = list.map(k => `
+        <div class="bg-white p-3.5 rounded-2xl shadow-sm border border-blue-100 flex items-start justify-between gap-3">
+          <div class="space-y-1">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="text-[10px] font-bold bg-slate-900 text-white px-2 py-0.5 rounded-md">${k.lampiran} • ${k.id}</span>
+              <span class="text-[10px] font-bold bg-blue-100 text-blue-900 px-2 py-0.5 rounded-md">${k.pd}</span>
+            </div>
+            <h4 class="text-xs font-bold text-slate-800">${k.uraian}</h4>
+            <p class="text-[11px] text-slate-500">${k.ketentuan}</p>
+            <p class="text-xs font-extrabold text-blue-800">${formatRupiah(k.harga)} <span class="font-normal text-slate-400">/ ${k.satuan}</span></p>
+          </div>
+          <button onclick="useKamusItem(${k.idx})" class="shrink-0 bg-blue-800 hover:bg-blue-900 text-white text-xs font-bold px-3.5 py-2 rounded-xl transition">Pakai</button>
+        </div>
+      `).join("");
+    }
+
+    function useKamusItem(idx) {
+      const item = KAMUS_USULAN_DATA[Number(idx)];
+      openModalForm();
+      document.getElementById("fKamusSelect").value = idx;
+      document.getElementById("fJalur").value = item.lampiran === "Lampiran II" ? "RT Berkelas" : "Musrenbang Kelurahan";
+      onSelectKamus();
+    }
+
+    function openModalForm() {
+      document.getElementById("usulanForm").reset();
+      document.getElementById("editId").value = "";
+      document.getElementById("modalTitle").textContent = "Tambah Usulan Baru";
+      document.getElementById("fTotalDisplay").textContent = "Rp 0";
+      document.getElementById("paguAlert").classList.add("hidden");
+      onFormModalRwChange();
+      document.getElementById("formModal").classList.remove("hidden");
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.add("hidden");
+    }
+
+    function onSelectKamus() {
+      const idx = document.getElementById("fKamusSelect").value;
+      if (idx === "") return;
+      const item = KAMUS_USULAN_DATA[Number(idx)];
+      document.getElementById("fUraian").value = item.uraian;
+      document.getElementById("fOpd").value = item.pd;
+      document.getElementById("fKodeSub").value = item.id || "";
+      document.getElementById("fSatuan").value = item.satuan;
+      document.getElementById("fHarga").value = item.harga;
+      calcSubtotal();
+    }
+
+    function calcSubtotal() {
+      const vol = parseFloat(document.getElementById("fVolume").value) || 0;
+      const harga = parseFloat(document.getElementById("fHarga").value) || 0;
+      const total = Math.round(vol * harga);
+      document.getElementById("fTotalDisplay").textContent = formatRupiah(total);
+      checkPaguWarning();
+      return total;
+    }
+
+    function checkPaguWarning() {
+      const jalur = document.getElementById("fJalur").value;
+      const rw = document.getElementById("fRw").value;
+      const rt = document.getElementById("fRt").value;
+      const editId = document.getElementById("editId").value;
+      const currentTotal = Math.round((parseFloat(document.getElementById("fVolume").value) || 0) * (parseFloat(document.getElementById("fHarga").value) || 0));
+      const alertBox = document.getElementById("paguAlert");
+
+      if (jalur !== "RT Berkelas" || rt.startsWith("Lintas RT")) {
+        alertBox.classList.add("hidden");
+        return;
+      }
+
+      const existingSum = usulanList
+        .filter(i => i.jalur === "RT Berkelas" && i.rw === rw && i.rt === rt && i.id !== editId)
+        .reduce((a, b) => a + Number(b.total_biaya || 0), 0);
+
+      if (existingSum + currentTotal > MAX_PAGU_RT_BERKELAS) {
+        alertBox.classList.remove("hidden");
+        document.getElementById("paguAlertText").textContent = `Peringatan Pagu: Total RT Berkelas ${rt} ${rw} menjadi ${formatRupiah(existingSum + currentTotal)} (melebihi Rp 50.000.000/RT).`;
+      } else {
+        alertBox.classList.add("hidden");
+      }
+    }
+
+    function submitForm(e) {
+      e.preventDefault();
+      const editId = document.getElementById("editId").value;
+      const record = {
+        id: editId || ("USL-" + Date.now()),
+        created_at: editId ? (usulanList.find(i => i.id === editId)?.created_at || new Date().toISOString()) : new Date().toISOString(),
+        jalur: document.getElementById("fJalur").value,
+        rw: document.getElementById("fRw").value,
+        rt: document.getElementById("fRt").value,
+        prioritas: document.getElementById("fPrioritas").value,
+        permasalahan: document.getElementById("fPermasalahan").value.trim(),
+        kode_sub: document.getElementById("fKodeSub").value.trim(),
+        uraian_usulan: document.getElementById("fUraian").value.trim(),
+        opd: document.getElementById("fOpd").value.trim(),
+        volume: parseFloat(document.getElementById("fVolume").value) || 0,
+        satuan: document.getElementById("fSatuan").value.trim(),
+        harga_satuan: parseFloat(document.getElementById("fHarga").value) || 0,
+        total_biaya: calcSubtotal(),
+        sasaran: document.getElementById("fSasaran").value.trim(),
+        lokasi: document.getElementById("fLokasi").value.trim(),
+        keterangan: document.getElementById("fKeterangan").value.trim(),
+        status: document.getElementById("fStatus").value
+      };
+
+      if (editId) {
+        const idx = usulanList.findIndex(i => i.id === editId);
+        if (idx > -1) usulanList[idx] = record;
+      } else {
+        usulanList.unshift(record);
+      }
+      saveLocal();
+      pushToCloud({ action: "upsert", item: record });
+      refreshAllViews();
+      closeModal("formModal");
+    }
+
+    function editUsulan(id) {
+      const item = usulanList.find(i => i.id === id);
+      if (!item) return;
+      openModalForm();
+      document.getElementById("modalTitle").textContent = "Edit Usulan";
+      document.getElementById("editId").value = item.id;
+      document.getElementById("fJalur").value = item.jalur;
+      document.getElementById("fRw").value = item.rw;
+      onFormModalRwChange();
+      document.getElementById("fRt").value = item.rt;
+      document.getElementById("fPrioritas").value = item.prioritas;
+      document.getElementById("fStatus").value = item.status;
+      document.getElementById("fUraian").value = item.uraian_usulan;
+      document.getElementById("fOpd").value = item.opd;
+      document.getElementById("fKodeSub").value = item.kode_sub;
+      document.getElementById("fVolume").value = item.volume;
+      document.getElementById("fSatuan").value = item.satuan;
+      document.getElementById("fHarga").value = item.harga_satuan;
+      document.getElementById("fPermasalahan").value = item.permasalahan;
+      document.getElementById("fSasaran").value = item.sasaran;
+      document.getElementById("fLokasi").value = item.lokasi;
+      document.getElementById("fKeterangan").value = item.keterangan;
+      calcSubtotal();
+    }
+
+    function deleteUsulan(id) {
+      if (!confirm("Hapus usulan ini dari daftar?")) return;
+      usulanList = usulanList.filter(i => i.id !== id);
+      saveLocal();
+      pushToCloud({ action: "delete", id });
+      refreshAllViews();
+    }
+
+    function viewDetail(id) {
+      const item = usulanList.find(i => i.id === id);
+      if (!item) return;
+      document.getElementById("detailBody").innerHTML = `
+        <div class="bg-blue-50 p-3.5 rounded-2xl border border-blue-200 space-y-1">
+          <div class="flex justify-between"><span class="font-bold text-blue-800">${item.jalur} • ${item.rt} / ${item.rw}</span><span class="font-bold bg-amber-100 text-amber-800 px-2 py-0.5 rounded">${item.prioritas}</span></div>
+          <h4 class="text-sm font-extrabold text-slate-900 pt-1">${item.uraian_usulan}</h4>
+          <p class="text-[11px] font-mono text-slate-500">OPD: ${item.opd}</p>
+        </div>
+        <div class="space-y-1.5">
+          <div><span class="font-bold text-slate-500">Permasalahan:</span> ${item.permasalahan}</div>
+          <div><span class="font-bold text-slate-500">Volume & Biaya:</span> ${item.volume} ${item.satuan} • <b>${formatRupiah(item.total_biaya)}</b></div>
+          <div><span class="font-bold text-slate-500">Sasaran:</span> ${item.sasaran}</div>
+          <div><span class="font-bold text-slate-500">Lokasi:</span> ${item.lokasi}</div>
+          <div><span class="font-bold text-slate-500">Keterangan:</span> ${item.keterangan || "-"}</div>
+        </div>
+      `;
+      document.getElementById("detailModal").classList.remove("hidden");
+    }
+
+    window.addEventListener("DOMContentLoaded", initApp);
+  </script>
+</body>
+</html>
