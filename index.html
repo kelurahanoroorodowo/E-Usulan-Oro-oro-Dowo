@@ -23,8 +23,11 @@
       header, nav, .no-print, #fabAdd, #loginScreen { display: none !important; }
       main { max-width: 100% !important; padding: 0 !important; margin: 0 !important; }
       #view-dashboard, #view-list, #view-kamus { display: none !important; }
-      #view-form { display: block !important; }
-      #printableDocument {
+      body.print-form #view-form { display: block !important; }
+      body.print-form #view-dokumen { display: none !important; }
+      body.print-dokumen #view-form { display: none !important; }
+      body.print-dokumen #view-dokumen { display: block !important; }
+      #printableDocument, #printableDocSub {
         box-shadow: none !important;
         border: none !important;
         padding: 0 !important;
@@ -83,6 +86,7 @@
             <div class="flex justify-between"><span>Admin Kelurahan:</span> <b class="text-blue-900 font-mono">admin / kelurahan2028</b></div>
             <div class="flex justify-between"><span>Akun RW (01–10):</span> <b class="text-blue-900 font-mono">rw04 / rw2028</b></div>
             <div class="flex justify-between"><span>Akun RT (01–11):</span> <b class="text-blue-900 font-mono">rt03rw04 / rt2028</b></div>
+            <div class="flex justify-between"><span>@Copyright Sandika Production 2026</span></div>
           </div>
         </div>
       </form>
@@ -215,7 +219,7 @@
               <button onclick="exportPDF()" class="bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl shadow-xs flex items-center gap-1.5 transition">
                 <i class="fa-solid fa-file-pdf"></i> Save PDF
               </button>
-              <button onclick="window.print()" class="bg-blue-800 hover:bg-blue-900 text-white text-xs font-bold px-3.5 py-2 rounded-xl shadow-xs flex items-center gap-1.5 transition">
+              <button onclick="printForm13()" class="bg-blue-800 hover:bg-blue-900 text-white text-xs font-bold px-3.5 py-2 rounded-xl shadow-xs flex items-center gap-1.5 transition">
                 <i class="fa-solid fa-print"></i> Print
               </button>
             </div>
@@ -360,6 +364,264 @@
         </div>
       </section>
 
+
+      <!-- VIEW 3B: BERITA ACARA (FORM 1.1), DAFTAR HADIR (FORM 1.2) & PESERTA PELATIHAN MUSRENBANG -->
+      <section id="view-dokumen" class="hidden space-y-4">
+        <div class="bg-white p-4 rounded-2xl shadow-sm border border-blue-100 space-y-3 no-print">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap gap-1.5">
+              <button onclick="switchDocSubtab('ba')" id="subtab-ba" class="doc-subtab px-3.5 py-2 rounded-xl text-xs font-extrabold bg-blue-800 text-white transition">
+                <i class="fa-solid fa-file-lines mr-1"></i> Berita Acara (Form 1.1)
+              </button>
+              <button onclick="switchDocSubtab('hadir')" id="subtab-hadir" class="doc-subtab px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-blue-50 transition">
+                <i class="fa-solid fa-clipboard-user mr-1"></i> Daftar Hadir (Form 1.2)
+              </button>
+              <button onclick="switchDocSubtab('pelatihan')" id="subtab-pelatihan" class="doc-subtab px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-blue-50 transition">
+                <i class="fa-solid fa-users-rectangle mr-1"></i> Peserta Pelatihan Musrenbang
+              </button>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button onclick="exportDocExcel()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3 py-2 rounded-xl flex items-center gap-1.5 transition">
+                <i class="fa-solid fa-file-excel"></i> Excel
+              </button>
+              <button onclick="exportDocPDF()" class="bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold px-3 py-2 rounded-xl flex items-center gap-1.5 transition">
+                <i class="fa-solid fa-file-pdf"></i> PDF
+              </button>
+              <button onclick="printDokumen()" class="bg-blue-800 hover:bg-blue-900 text-white text-xs font-bold px-3 py-2 rounded-xl flex items-center gap-1.5 transition">
+                <i class="fa-solid fa-print"></i> Print
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-2.5 pt-2 border-t border-slate-100 text-xs">
+            <div>
+              <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">RW</label>
+              <select id="docRw" onchange="onDocRwChange()" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 font-semibold"></select>
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">RT</label>
+              <select id="docRt" onchange="renderAllDokumen()" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 font-semibold"></select>
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Nomor BA</label>
+              <input id="docNomorBa" oninput="renderAllDokumen()" type="text" placeholder="005/BA-RT/..." class="w-full bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 font-semibold" />
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Hari, Tanggal</label>
+              <input id="docHariTanggal" oninput="renderAllDokumen()" type="text" value="Rabu, 23 Desember 2026" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 font-semibold" />
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Waktu</label>
+              <input id="docWaktu" oninput="renderAllDokumen()" type="text" value="19.00 s.d. selesai WIB" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 font-semibold" />
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Tempat</label>
+              <input id="docTempat" oninput="renderAllDokumen()" type="text" value="Balai RW 04 Oro-oro Dowo" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 font-semibold" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-4 gap-2.5 text-xs">
+            <div>
+              <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Pemimpin Rembug</label>
+              <input id="docPemimpin" oninput="renderAllDokumen()" type="text" placeholder="Nama Ketua RT / Pimpinan" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 font-semibold" />
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Ketua RT</label>
+              <input id="docNamaKetuaRt" oninput="renderAllDokumen()" type="text" placeholder="Nama Ketua RT" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 font-semibold" />
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Sekretaris RT</label>
+              <input id="docNamaSekRt" oninput="renderAllDokumen()" type="text" placeholder="Nama Sekretaris RT" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 font-semibold" />
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Ketua RW</label>
+              <input id="docNamaKetuaRw" oninput="renderAllDokumen()" type="text" placeholder="Nama Ketua RW" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 font-semibold" />
+            </div>
+          </div>
+
+          <div id="pesertaInputPanel" class="pt-3 border-t border-slate-100 space-y-2">
+            <div class="flex items-center justify-between">
+              <p class="text-xs font-bold text-slate-800" id="pesertaPanelTitle">Input Daftar Hadir Rembug RT (Form 1.2)</p>
+              <button type="button" onclick="resetDefaultPeserta()" class="text-[11px] text-blue-700 font-bold hover:underline">Muat Contoh Baris</button>
+            </div>
+            <form onsubmit="addPesertaRow(event)" class="grid grid-cols-1 sm:grid-cols-6 gap-2 text-xs">
+              <input id="pNama" required type="text" placeholder="Nama Lengkap *" class="sm:col-span-2 px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl" />
+              <input id="pLembaga" type="text" placeholder="Lembaga / Instansi / Unsur" class="px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl" />
+              <input id="pKontak" type="text" placeholder="Alamat & No. Telp" class="px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl" />
+              <select id="pJk" class="px-2.5 py-2 bg-slate-50 border border-slate-300 rounded-xl font-semibold">
+                <option value="L">L</option>
+                <option value="P">P</option>
+              </select>
+              <button type="submit" class="bg-blue-800 hover:bg-blue-900 text-white font-bold rounded-xl py-2 px-3">
+                <i class="fa-solid fa-user-plus mr-1"></i> Tambah
+              </button>
+            </form>
+            <div id="pesertaChips" class="flex flex-wrap gap-1.5 pt-1"></div>
+          </div>
+        </div>
+
+        <div class="bg-white p-5 sm:p-8 rounded-2xl shadow-sm border border-blue-100 overflow-x-auto">
+          <div id="printableDocSub" class="min-w-[780px] text-slate-900 bg-white">
+
+            <!-- SUB 1: FORM 1.1 BERITA ACARA -->
+            <div id="doc-ba" class="space-y-4 text-[12px] leading-relaxed">
+              <div>
+                <p class="font-bold text-[12.5px]">Form 1.1</p>
+                <h3 class="text-center font-extrabold text-[14px] uppercase tracking-wide mt-1">BERITA ACARA USULAN PRIORITAS REMBUG RT</h3>
+                <p class="text-center text-[12px] mt-0.5">Nomor: <span id="baNomor" class="font-semibold underline decoration-dotted">........................................</span></p>
+              </div>
+
+              <p class="text-justify">
+                Pada hari ini, <span id="baHariTanggal" class="font-semibold">................</span>, bertempat di wilayah Rukun Tetangga (RT) <span id="baRt" class="font-bold">......</span> Rukun Warga (RW) <span id="baRw" class="font-bold">......</span> Kelurahan <span class="font-bold">Oro-oro Dowo</span> Kecamatan <span class="font-bold">Klojen</span> telah dilaksanakan kegiatan Rembug RT sebagai bagian dari tahapan perencanaan. Rembug RT ini diselenggarakan dalam rangka menjaring aspirasi dan menyepakati usulan kegiatan prioritas yang akan diajukan ke Rembug RW dan selanjutnya ke Forum Musrenbang di Kecamatan/Kelurahan sebagai berikut:
+              </p>
+
+              <ol class="list-decimal pl-6 space-y-1">
+                <li>Rembug RT dipimpin oleh <span id="baPemimpin" class="font-semibold">............</span> dan dihadiri oleh <span id="baJumlahPeserta" class="font-bold">0</span> peserta, sebagaimana daftar hadir terlampir sebagai bagian tak terpisahkan dari berita acara ini;</li>
+                <li>Daftar usulan yang telah disepakati untuk Program RT Berkelas sebagaimana terlampir;</li>
+                <li>Daftar usulan yang telah disepakati untuk Musrenbang sebagaimana terlampir;</li>
+                <li>Daftar urutan penulisan merupakan urutan prioritas usulan;</li>
+                <li>dst.</li>
+              </ol>
+
+              <p class="text-justify">
+                Demikian Berita Acara ini dibuat sebagai dasar pengajuan usulan ke Rembug RW untuk diintegrasikan dalam proses Forum Musrenbang di Kecamatan/Kelurahan Tahun <span class="font-bold">2028</span>.
+              </p>
+
+              <div class="grid grid-cols-2 gap-6 pt-4 text-[11.5px]">
+                <div class="space-y-6">
+                  <div>
+                    <p class="font-bold" id="baTitleKetuaRt">Ketua RT ......,</p>
+                    <div class="h-14"></div>
+                    <p id="baSignKetuaRt">( ........................................ )</p>
+                  </div>
+                  <div>
+                    <p class="font-semibold">Mengetahui</p>
+                    <p class="font-bold" id="baTitleKetuaRw">Ketua RW ......,</p>
+                    <div class="h-14"></div>
+                    <p id="baSignKetuaRw">( ........................................ )</p>
+                  </div>
+                </div>
+                <div>
+                  <p id="baTanggalTTD">Malang, ........................................</p>
+                  <p class="font-bold" id="baTitleSekRt">Sekretaris RT ......,</p>
+                  <div class="h-14"></div>
+                  <p id="baSignSekRt">( ........................................ )</p>
+                </div>
+              </div>
+
+              <div class="pt-4 border-t border-slate-200">
+                <p class="font-bold mb-2">Mengetahui dan menyetujui:</p>
+                <table class="w-full border-collapse text-[11px]">
+                  <thead>
+                    <tr class="text-left font-bold border-b border-slate-400">
+                      <th class="py-1 w-1/3">Nama</th>
+                      <th class="py-1 w-1/3">Alamat</th>
+                      <th class="py-1 w-1/3">Tanda Tangan</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr><td class="py-2">1. ........................................</td><td class="py-2">........................................</td><td class="py-2">................................</td></tr>
+                    <tr><td class="py-2">2. ........................................</td><td class="py-2">........................................</td><td class="py-2">................................</td></tr>
+                    <tr><td class="py-2">3. ........................................</td><td class="py-2">........................................</td><td class="py-2">................................</td></tr>
+                    <tr><td class="py-2">4. ........................................</td><td class="py-2">........................................</td><td class="py-2">................................</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- SUB 2: FORM 1.2 DAFTAR HADIR -->
+            <div id="doc-hadir" class="hidden space-y-4 text-[11.5px]">
+              <div>
+                <p class="font-bold text-[12.5px]">Form 1.2</p>
+                <h3 class="text-center font-extrabold text-[14px] uppercase leading-snug mt-1">
+                  DAFTAR HADIR<br/>REMBUG RT UNTUK USULAN<br/>DALAM RANGKA PENYUSUNAN RKPD TAHUN 2028
+                </h3>
+              </div>
+
+              <div class="space-y-1 text-[11.5px] font-medium">
+                <div class="flex"><span class="w-28">Hari, tanggal</span><span class="mr-2">:</span><span id="dhHariTanggal" class="font-bold">................</span></div>
+                <div class="flex"><span class="w-28">Waktu</span><span class="mr-2">:</span><span id="dhWaktu" class="font-bold">..... s.d. ..... WIB</span></div>
+                <div class="flex"><span class="w-28">Tempat</span><span class="mr-2">:</span><span id="dhTempat" class="font-bold">................</span></div>
+              </div>
+
+              <table class="w-full border-collapse border border-slate-900 text-[10.5px]">
+                <thead>
+                  <tr class="bg-slate-50 font-bold text-center">
+                    <th class="border border-slate-900 px-2 py-2 w-12">No.</th>
+                    <th class="border border-slate-900 px-2 py-2">Nama</th>
+                    <th class="border border-slate-900 px-2 py-2">Lembaga / Instansi</th>
+                    <th class="border border-slate-900 px-2 py-2">Alamat dan Nomor telpon</th>
+                    <th class="border border-slate-900 px-2 py-2 w-14">L/P</th>
+                    <th class="border border-slate-900 px-2 py-2 w-32">Tanda tangan</th>
+                  </tr>
+                </thead>
+                <tbody id="dhTableBody"></tbody>
+              </table>
+
+              <div class="flex justify-end pt-4">
+                <div class="w-64 text-[11.5px]">
+                  <p>Mengetahui</p>
+                  <p class="font-bold" id="dhTitleKetuaRt">Ketua RT .........................,</p>
+                  <div class="h-16 border-b border-slate-900 w-56 mt-2"></div>
+                  <p class="text-[10.5px] mt-1" id="dhSignKetuaRt">( ........................................ )</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- SUB 3: DAFTAR PESERTA PELATIHAN MUSRENBANG -->
+            <div id="doc-pelatihan" class="hidden space-y-4 text-[11.5px]">
+              <div>
+                <p class="font-bold text-[12px] text-blue-900">Lampiran Pelatihan Pra-Musrenbang RKPD 2028</p>
+                <h3 class="text-center font-extrabold text-[14px] uppercase leading-snug mt-1">
+                  DAFTAR PESERTA PELATIHAN MUSRENBANG<br/>KELURAHAN ORO-ORO DOWO • KEC. KLOJEN, KOTA MALANG
+                </h3>
+              </div>
+
+              <div class="grid grid-cols-2 gap-4 text-[11px] bg-slate-50 p-3 rounded-xl border border-slate-200">
+                <div class="space-y-0.5">
+                  <div><span class="font-semibold">Wilayah:</span> <span id="dpWilayah" class="font-bold">RT .. / RW ..</span></div>
+                  <div><span class="font-semibold">Hari, Tanggal:</span> <span id="dpHariTanggal" class="font-bold">................</span></div>
+                </div>
+                <div class="space-y-0.5">
+                  <div><span class="font-semibold">Waktu:</span> <span id="dpWaktu" class="font-bold">................</span></div>
+                  <div><span class="font-semibold">Tempat:</span> <span id="dpTempat" class="font-bold">................</span></div>
+                </div>
+              </div>
+
+              <table class="w-full border-collapse border border-slate-900 text-[10.5px]">
+                <thead>
+                  <tr class="bg-slate-50 font-bold text-center">
+                    <th class="border border-slate-900 px-2 py-2 w-12">No.</th>
+                    <th class="border border-slate-900 px-2 py-2">Nama Peserta</th>
+                    <th class="border border-slate-900 px-2 py-2">Unsur / Lembaga / RT-RW</th>
+                    <th class="border border-slate-900 px-2 py-2">Alamat & No. HP/WA</th>
+                    <th class="border border-slate-900 px-2 py-2 w-14">L/P</th>
+                    <th class="border border-slate-900 px-2 py-2 w-32">Tanda Tangan</th>
+                  </tr>
+                </thead>
+                <tbody id="dpTableBody"></tbody>
+              </table>
+
+              <div class="grid grid-cols-2 gap-6 pt-4 text-[11px]">
+                <div>
+                  <p class="font-semibold">Mengetahui,</p>
+                  <p class="font-bold">Lurah Oro-oro Dowo / Sekretaris</p>
+                  <div class="h-14"></div>
+                  <p>( ........................................ )</p>
+                </div>
+                <div class="text-right">
+                  <p id="dpTanggalTTD">Malang, ........................................</p>
+                  <p class="font-bold">Koordinator / Penyelenggara,</p>
+                  <div class="h-14"></div>
+                  <p>( ........................................ )</p>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </section>
+
       <!-- VIEW 4: KAMUS USULAN RKPD 2028 -->
       <section id="view-kamus" class="hidden space-y-3">
         <div class="bg-white p-4 rounded-2xl shadow-sm border border-blue-100">
@@ -391,7 +653,7 @@
 
     <!-- BOTTOM NAVIGATION BAR -->
     <nav class="fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-blue-100 safe-bottom shadow-lg no-print">
-      <div class="max-w-5xl mx-auto grid grid-cols-4 h-16">
+      <div class="max-w-5xl mx-auto grid grid-cols-5 h-16">
         <button onclick="switchTab('dashboard')" id="nav-dashboard" class="nav-btn flex flex-col items-center justify-center gap-1 text-blue-800 font-bold">
           <i class="fa-solid fa-chart-pie text-base"></i>
           <span class="text-[10px]">Dashboard</span>
@@ -403,6 +665,10 @@
         <button onclick="switchTab('form')" id="nav-form" class="nav-btn flex flex-col items-center justify-center gap-1 text-slate-400 font-medium">
           <i class="fa-solid fa-file-export text-base"></i>
           <span class="text-[10px]">Form 1.3</span>
+        </button>
+        <button onclick="switchTab('dokumen')" id="nav-dokumen" class="nav-btn flex flex-col items-center justify-center gap-1 text-slate-400 font-medium">
+          <i class="fa-solid fa-file-contract text-base"></i>
+          <span class="text-[10px]">BA & Hadir</span>
         </button>
         <button onclick="switchTab('kamus')" id="nav-kamus" class="nav-btn flex flex-col items-center justify-center gap-1 text-slate-400 font-medium">
           <i class="fa-solid fa-book-bookmark text-base"></i>
@@ -885,7 +1151,7 @@
     }
 
     function switchTab(tab) {
-      ["dashboard", "list", "form", "kamus"].forEach(t => {
+      ["dashboard", "list", "form", "dokumen", "kamus"].forEach(t => {
         document.getElementById("view-" + t).classList.add("hidden");
         const btn = document.getElementById("nav-" + t);
         btn.classList.remove("text-blue-800", "font-bold");
@@ -896,6 +1162,7 @@
       activeBtn.classList.remove("text-slate-400", "font-medium");
       activeBtn.classList.add("text-blue-800", "font-bold");
       if (tab === "form") renderFormPreview();
+      if (tab === "dokumen") { populateDocLocationDropdowns(); renderAllDokumen(); }
     }
 
     // =========================================================================
@@ -1344,7 +1611,256 @@
       document.getElementById("detailModal").classList.remove("hidden");
     }
 
-    window.addEventListener("DOMContentLoaded", initApp);
+
+    // =========================================================================
+    // 9. DOKUMEN: BERITA ACARA (FORM 1.1), DAFTAR HADIR (FORM 1.2) & PESERTA PELATIHAN
+    // =========================================================================
+    let activeDocSubtab = "ba";
+    let hadirList = [];
+    let pelatihanList = [];
+
+    function initDokumenData() {
+      const savedHadir = localStorage.getItem("oroorodowo_hadir_data");
+      const savedPelatihan = localStorage.getItem("oroorodowo_pelatihan_data");
+      hadirList = savedHadir ? JSON.parse(savedHadir) : [
+        { nama: "Bapak Hariyadi", lembaga: "Pengurus RW 04", kontak: "Jl. B.S Riadi Gg 5 • 0812-xxxx", jk: "L" },
+        { nama: "Ibu Siti Aminah", lembaga: "Kader Posyandu / PKK", kontak: "RT 03 RW 04 • 0856-xxxx", jk: "P" },
+        { nama: "Bapak Budi Santoso", lembaga: "Tokoh Masyarakat", kontak: "RT 03 RW 04 • 0813-xxxx", jk: "L" }
+      ];
+      pelatihanList = savedPelatihan ? JSON.parse(savedPelatihan) : [
+        { nama: "Sandika Maulana Putra", lembaga: "Tim Teknis / RT 03 RW 04", kontak: "Jl. B.S Riadi Gg 5 • 0812-xxxx", jk: "L" },
+        { nama: "Ibu Ratna Dewi", lembaga: "BKM / LPMK Oro-oro Dowo", kontak: "RW 04 • 0819-xxxx", jk: "P" }
+      ];
+    }
+
+    function populateDocLocationDropdowns() {
+      const docRw = document.getElementById("docRw");
+      if (!currentUser) return;
+
+      if (currentUser.role === "ADMIN") {
+        docRw.innerHTML = RW_LIST.map(rw => `<option value="${rw}">${rw}</option>`).join("");
+        docRw.value = "RW 04";
+        docRw.disabled = false;
+      } else {
+        docRw.innerHTML = `<option value="${currentUser.rw}">${currentUser.rw}</option>`;
+        docRw.disabled = true;
+      }
+      onDocRwChange();
+    }
+
+    function onDocRwChange() {
+      const rw = document.getElementById("docRw").value;
+      const docRt = document.getElementById("docRt");
+      if (currentUser.role === "RT") {
+        docRt.innerHTML = `<option value="${currentUser.rt}">${currentUser.rt}</option>`;
+        docRt.disabled = true;
+      } else {
+        docRt.innerHTML = getRtListForRw(rw).map(rt => `<option value="${rt}">${rt}</option>`).join("");
+        docRt.value = (rw === "RW 04") ? "RT 03" : getRtListForRw(rw)[0];
+        docRt.disabled = false;
+      }
+      renderAllDokumen();
+    }
+
+    function switchDocSubtab(sub) {
+      activeDocSubtab = sub;
+      ["ba", "hadir", "pelatihan"].forEach(s => {
+        document.getElementById("doc-" + s).classList.toggle("hidden", s !== sub);
+        const btn = document.getElementById("subtab-" + s);
+        if (s === sub) {
+          btn.className = "doc-subtab px-3.5 py-2 rounded-xl text-xs font-extrabold bg-blue-800 text-white transition";
+        } else {
+          btn.className = "doc-subtab px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-blue-50 transition";
+        }
+      });
+      document.getElementById("pesertaPanelTitle").textContent =
+        sub === "pelatihan"
+          ? "Input Daftar Peserta Pelatihan Musrenbang"
+          : "Input Daftar Hadir Rembug RT (Form 1.2)";
+      renderPesertaChips();
+      renderAllDokumen();
+    }
+
+    function addPesertaRow(e) {
+      e.preventDefault();
+      const row = {
+        nama: document.getElementById("pNama").value.trim(),
+        lembaga: document.getElementById("pLembaga").value.trim() || "-",
+        kontak: document.getElementById("pKontak").value.trim() || "-",
+        jk: document.getElementById("pJk").value
+      };
+      if (activeDocSubtab === "pelatihan") {
+        pelatihanList.push(row);
+        localStorage.setItem("oroorodowo_pelatihan_data", JSON.stringify(pelatihanList));
+      } else {
+        hadirList.push(row);
+        localStorage.setItem("oroorodowo_hadir_data", JSON.stringify(hadirList));
+      }
+      document.getElementById("pNama").value = "";
+      document.getElementById("pLembaga").value = "";
+      document.getElementById("pKontak").value = "";
+      renderPesertaChips();
+      renderAllDokumen();
+    }
+
+    function removePesertaRow(idx) {
+      if (activeDocSubtab === "pelatihan") {
+        pelatihanList.splice(idx, 1);
+        localStorage.setItem("oroorodowo_pelatihan_data", JSON.stringify(pelatihanList));
+      } else {
+        hadirList.splice(idx, 1);
+        localStorage.setItem("oroorodowo_hadir_data", JSON.stringify(hadirList));
+      }
+      renderPesertaChips();
+      renderAllDokumen();
+    }
+
+    function resetDefaultPeserta() {
+      localStorage.removeItem("oroorodowo_hadir_data");
+      localStorage.removeItem("oroorodowo_pelatihan_data");
+      initDokumenData();
+      renderPesertaChips();
+      renderAllDokumen();
+    }
+
+    function renderPesertaChips() {
+      const list = activeDocSubtab === "pelatihan" ? pelatihanList : hadirList;
+      document.getElementById("pesertaChips").innerHTML = list.map((p, idx) => `
+        <span class="inline-flex items-center gap-1.5 bg-blue-50 text-blue-900 border border-blue-200 text-[11px] font-semibold px-2.5 py-1 rounded-full">
+          ${idx + 1}. ${p.nama} (${p.jk})
+          <button type="button" onclick="removePesertaRow(${idx})" class="text-rose-600 hover:text-rose-800"><i class="fa-solid fa-xmark"></i></button>
+        </span>
+      `).join("");
+    }
+
+    function renderAllDokumen() {
+      const rw = document.getElementById("docRw")?.value || "RW 04";
+      const rt = document.getElementById("docRt")?.value || "RT 03";
+      const rwNum = rw.replace("RW ", "");
+      const rtNum = rt.replace("RT ", "");
+      const nomor = (document.getElementById("docNomorBa")?.value || "").trim() || ".................................";
+      const hariTanggal = (document.getElementById("docHariTanggal")?.value || "").trim() || "................";
+      const waktu = (document.getElementById("docWaktu")?.value || "").trim() || "..... s.d. ..... WIB";
+      const tempat = (document.getElementById("docTempat")?.value || "").trim() || "................";
+      const pemimpin = (document.getElementById("docPemimpin")?.value || "").trim() || "............";
+      const ketuaRt = (document.getElementById("docNamaKetuaRt")?.value || "").trim();
+      const sekRt = (document.getElementById("docNamaSekRt")?.value || "").trim();
+      const ketuaRw = (document.getElementById("docNamaKetuaRw")?.value || "").trim();
+
+      if (document.getElementById("baNomor")) {
+        document.getElementById("baNomor").textContent = nomor;
+        document.getElementById("baHariTanggal").textContent = hariTanggal;
+        document.getElementById("baRt").textContent = rtNum;
+        document.getElementById("baRw").textContent = rwNum;
+        document.getElementById("baPemimpin").textContent = pemimpin;
+        document.getElementById("baJumlahPeserta").textContent = hadirList.length;
+        document.getElementById("baTitleKetuaRt").textContent = `Ketua RT ${rtNum},`;
+        document.getElementById("baTitleSekRt").textContent = `Sekretaris RT ${rtNum},`;
+        document.getElementById("baTitleKetuaRw").textContent = `Ketua RW ${rwNum},`;
+        document.getElementById("baSignKetuaRt").textContent = ketuaRt ? `( ${ketuaRt} )` : "( ........................................ )";
+        document.getElementById("baSignSekRt").textContent = sekRt ? `( ${sekRt} )` : "( ........................................ )";
+        document.getElementById("baSignKetuaRw").textContent = ketuaRw ? `( ${ketuaRw} )` : "( ........................................ )";
+        document.getElementById("baTanggalTTD").textContent = `Malang, ${hariTanggal.includes(",") ? hariTanggal.split(",")[1].trim() : hariTanggal}`;
+      }
+
+      if (document.getElementById("dhTableBody")) {
+        document.getElementById("dhHariTanggal").textContent = hariTanggal;
+        document.getElementById("dhWaktu").textContent = waktu;
+        document.getElementById("dhTempat").textContent = tempat;
+        document.getElementById("dhTitleKetuaRt").textContent = `Ketua RT ${rtNum},`;
+        document.getElementById("dhSignKetuaRt").textContent = ketuaRt ? `( ${ketuaRt} )` : "( ........................................ )";
+
+        const rows = hadirList.length
+          ? hadirList.map((p, i) => `
+              <tr>
+                <td class="border border-slate-900 px-2 py-2 text-center">${i + 1}.</td>
+                <td class="border border-slate-900 px-2 py-2 font-medium">${p.nama}</td>
+                <td class="border border-slate-900 px-2 py-2">${p.lembaga}</td>
+                <td class="border border-slate-900 px-2 py-2">${p.kontak}</td>
+                <td class="border border-slate-900 px-2 py-2 text-center">${p.jk}</td>
+                <td class="border border-slate-900 px-2 py-2"></td>
+              </tr>
+            `).join("")
+          : `<tr><td colspan="6" class="border border-slate-900 px-2 py-4 text-center text-slate-400 italic">Belum ada peserta hadir.</td></tr>`;
+
+        document.getElementById("dhTableBody").innerHTML = rows + `
+          <tr>
+            <td class="border border-slate-900 px-2 py-2 text-center font-semibold">dst.</td>
+            <td colspan="5" class="border border-slate-900 px-2 py-2"></td>
+          </tr>
+        `;
+      }
+
+      if (document.getElementById("dpTableBody")) {
+        document.getElementById("dpWilayah").textContent = `${rt} / ${rw}`;
+        document.getElementById("dpHariTanggal").textContent = hariTanggal;
+        document.getElementById("dpWaktu").textContent = waktu;
+        document.getElementById("dpTempat").textContent = tempat;
+        document.getElementById("dpTanggalTTD").textContent = `Malang, ${hariTanggal.includes(",") ? hariTanggal.split(",")[1].trim() : hariTanggal}`;
+
+        document.getElementById("dpTableBody").innerHTML = pelatihanList.length
+          ? pelatihanList.map((p, i) => `
+              <tr>
+                <td class="border border-slate-900 px-2 py-2 text-center">${i + 1}.</td>
+                <td class="border border-slate-900 px-2 py-2 font-medium">${p.nama}</td>
+                <td class="border border-slate-900 px-2 py-2">${p.lembaga}</td>
+                <td class="border border-slate-900 px-2 py-2">${p.kontak}</td>
+                <td class="border border-slate-900 px-2 py-2 text-center">${p.jk}</td>
+                <td class="border border-slate-900 px-2 py-2"></td>
+              </tr>
+            `).join("")
+          : `<tr><td colspan="6" class="border border-slate-900 px-2 py-4 text-center text-slate-400 italic">Belum ada peserta pelatihan.</td></tr>`;
+      }
+    }
+
+    function printForm13() {
+      document.body.classList.remove("print-dokumen");
+      document.body.classList.add("print-form");
+      window.print();
+    }
+
+    function printDokumen() {
+      document.body.classList.remove("print-form");
+      document.body.classList.add("print-dokumen");
+      window.print();
+    }
+
+    function exportDocPDF() {
+      const el = document.getElementById("printableDocSub");
+      const nameMap = {
+        ba: "Form_1_1_Berita_Acara_Rembug_RT.pdf",
+        hadir: "Form_1_2_Daftar_Hadir_Rembug_RT.pdf",
+        pelatihan: "Daftar_Peserta_Pelatihan_Musrenbang.pdf"
+      };
+      html2pdf().set({
+        margin: [10, 10, 10, 10],
+        filename: nameMap[activeDocSubtab] || "Dokumen_RKPD_2028.pdf",
+        image: { type: "jpeg", quality: 0.98 },
+        html2canvas: { scale: 2, useCORS: true },
+        jsPDF: { unit: "mm", format: "a4", orientation: "portrait" }
+      }).from(el).save();
+    }
+
+    function exportDocExcel() {
+      if (activeDocSubtab === "ba") {
+        alert("Berita Acara (Form 1.1) paling sesuai diunduh sebagai PDF atau Print.");
+        return;
+      }
+      const list = activeDocSubtab === "pelatihan" ? pelatihanList : hadirList;
+      const rows = list.map((p, i) => ({
+        "No.": i + 1,
+        "Nama": p.nama,
+        "Lembaga / Instansi": p.lembaga,
+        "Alamat dan Nomor Telpon": p.kontak,
+        "L/P": p.jk
+      }));
+      const ws = XLSX.utils.json_to_sheet(rows);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, activeDocSubtab === "pelatihan" ? "Peserta Pelatihan" : "Form 1.2");
+      XLSX.writeFile(wb, activeDocSubtab === "pelatihan" ? "Daftar_Peserta_Pelatihan_Musrenbang.xlsx" : "Form_1_2_Daftar_Hadir.xlsx");
+    }
+
+    window.addEventListener("DOMContentLoaded", () => { initDokumenData(); initApp(); renderPesertaChips(); });
   </script>
 </body>
 </html>
