@@ -109,8 +109,8 @@
           <p class="font-bold text-slate-700 uppercase tracking-wide">Daftar Format Akun (Default):</p>
           <div class="grid grid-cols-1 gap-1 bg-slate-50 p-2.5 rounded-xl border border-slate-200">
             <div class="flex justify-between"><span>Admin Kelurahan:</span> <b class="text-blue-900 font-mono">admin / kelurahan2028</b></div>
-            <div class="flex justify-between"><span>Akun RW (01–10):</span> <b class="text-blue-900 font-mono">rw04 / rw2028</b></div>
-            <div class="flex justify-between"><span>Akun RT (01–11):</span> <b class="text-blue-900 font-mono">rt03rw04 / rt2028</b></div>
+            <div class="flex justify-between"><span>Akun RW (01–10):</span> <b class="text-blue-900 font-mono">rw04 / rw042028</b></div>
+            <div class="flex justify-between"><span>Akun RT (sesuai RW):</span> <b class="text-blue-900 font-mono">rt03rw04 / rt03rw04</b></div>
           </div>
         </div>
       </form>
@@ -273,7 +273,7 @@
             </div>
             <div>
               <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">RT</label>
-              <select id="rtRt" onchange="renderAllRt()" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 font-semibold"></select>
+              <select id="rtRt" onchange="fillRtNames(); renderAllRt()" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 font-semibold"></select>
             </div>
             <div>
               <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Ketua RT</label>
@@ -614,7 +614,7 @@
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-2 border-t border-slate-100 text-xs">
             <div>
               <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Wilayah RW</label>
-              <select id="rwWilayah" onchange="renderAllRw()" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 font-semibold"></select>
+              <select id="rwWilayah" onchange="fillRwNames(); renderAllRw()" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 font-semibold"></select>
             </div>
             <div>
               <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Ketua RW</label>
@@ -1373,20 +1373,457 @@
   </div>
 
   <script>
-    const KELURAHAN_CONFIG = {
-      "RW 01": 10, "RW 02": 10, "RW 03": 10, "RW 04": 11, "RW 05": 10,
-      "RW 06": 10, "RW 07": 10, "RW 08": 10, "RW 09": 10, "RW 10": 10
-    };
-    const RW_LIST = Object.keys(KELURAHAN_CONFIG);
+    const ORG_DATA = {
+  "RW 01": {
+    "ketua": "DARIYANTO, M Pd.",
+    "sekretaris": "VICKIE PRASETIA BAKTI",
+    "rt": {
+      "RT 01": {
+        "ketua": "HENRRY SOETJIPTO",
+        "sekretaris": "JULIA EKA SOETJIPTO"
+      },
+      "RT 02": {
+        "ketua": "SUCIANTO ARIADI WIDAYAT",
+        "sekretaris": "ENDAH SARASWATI"
+      },
+      "RT 03": {
+        "ketua": "MELCHIANUS CHRISTOFEL P.",
+        "sekretaris": "SEPTIAN ONNY"
+      },
+      "RT 04": {
+        "ketua": "SUMARNO",
+        "sekretaris": "ONNY BRAMANTYO"
+      },
+      "RT 05": {
+        "ketua": "GANDHI IMAM HANAFI",
+        "sekretaris": "CIPLUK ANGGRAENI"
+      }
+    }
+  },
+  "RW 02": {
+    "ketua": "YUSA WIBISONO",
+    "sekretaris": "SUKRO TUMPAK HASTONO",
+    "rt": {
+      "RT 01": {
+        "ketua": "SRI RETNOWATI, S.Pd",
+        "sekretaris": "ENY LESTARI"
+      },
+      "RT 02": {
+        "ketua": "ARIEF MEI SUHARSANTO",
+        "sekretaris": "MOCHAMMAD YURI"
+      },
+      "RT 03": {
+        "ketua": "SUYONO",
+        "sekretaris": "WIDJAYA"
+      },
+      "RT 04": {
+        "ketua": "EMMY RAHAYU",
+        "sekretaris": "IDA QOMARIYAH"
+      },
+      "RT 05": {
+        "ketua": "SAIMIN",
+        "sekretaris": "YULIATI"
+      },
+      "RT 06": {
+        "ketua": "HERY WAHYUDI",
+        "sekretaris": "KHUSNUL KHOTIMAH"
+      },
+      "RT 07": {
+        "ketua": "YOYOK HENDRIANTO",
+        "sekretaris": "WALID HELMI"
+      },
+      "RT 08": {
+        "ketua": "PANJI SATRIYO",
+        "sekretaris": "PANTJA ADJI PRIJANTO"
+      },
+      "RT 09": {
+        "ketua": "MOCHAMAD SYAHID",
+        "sekretaris": "AGUNG YULIANTO"
+      },
+      "RT 10": {
+        "ketua": "MOCH. YULIANTO",
+        "sekretaris": "ABDUL SALAM RAMLI"
+      },
+      "RT 11": {
+        "ketua": "SULAM SAMSUL",
+        "sekretaris": "MU'ANAS SALIM"
+      },
+      "RT 12": {
+        "ketua": "BUDIYONO",
+        "sekretaris": "ANDANG SULASMI"
+      }
+    }
+  },
+  "RW 03": {
+    "ketua": "OZZY YURIGA",
+    "sekretaris": "KUSNADI",
+    "rt": {
+      "RT 01": {
+        "ketua": "MUJIBUR ROHMAN",
+        "sekretaris": "DEDDY HERNANTO"
+      },
+      "RT 02": {
+        "ketua": "TRI WINOTO",
+        "sekretaris": "ACHMAD DANA PRAJA"
+      },
+      "RT 03": {
+        "ketua": "ANDRI SANTOSO",
+        "sekretaris": "SOLEKO"
+      },
+      "RT 04": {
+        "ketua": "ALI NURDHIN RAMADHAN",
+        "sekretaris": "NANANG MOCH ARIFIN"
+      },
+      "RT 05": {
+        "ketua": "SUWARDI",
+        "sekretaris": "TROVIE WAHYU WIJAYA"
+      },
+      "RT 06": {
+        "ketua": "Ir. ENDRO HARI SUBAGYO",
+        "sekretaris": "DWI ARIF KURNIAWAN"
+      },
+      "RT 07": {
+        "ketua": "MOCH. CHOIRUDIN",
+        "sekretaris": "MUHAMMAD RIDHO BAGUS KURNIAWAN"
+      },
+      "RT 08": {
+        "ketua": "FUAD FACHRUDDIN ALY",
+        "sekretaris": "NARIMAN"
+      },
+      "RT 09": {
+        "ketua": "SUJOKO",
+        "sekretaris": "JOHANES PURWOKO"
+      },
+      "RT 10": {
+        "ketua": "MUNIF YULIADI",
+        "sekretaris": "TRI PRASETYO IRAWAN"
+      },
+      "RT 11": {
+        "ketua": "ANANG SANTOSO",
+        "sekretaris": "BRAVO ANNA ASTRADA"
+      }
+    }
+  },
+  "RW 04": {
+    "ketua": "HARIYADI",
+    "sekretaris": "RAHAYU ANDAYANI",
+    "rt": {
+      "RT 01": {
+        "ketua": "EKO JUNAEDI",
+        "sekretaris": "KADIR WAHYUDI"
+      },
+      "RT 02": {
+        "ketua": "EKO EDI SUGIARTO",
+        "sekretaris": "SLAMET PRAMONO"
+      },
+      "RT 03": {
+        "ketua": "ELDIAN ARIENDRA",
+        "sekretaris": "SLAMET BUDIONO"
+      },
+      "RT 04": {
+        "ketua": "YOHAN TANOYO",
+        "sekretaris": "YULI HIDAYATI"
+      },
+      "RT 05": {
+        "ketua": "ABD MEMED",
+        "sekretaris": "EVI PURWITASARI"
+      },
+      "RT 06": {
+        "ketua": "N. SONY RUDIWIYANTO",
+        "sekretaris": "MARIA LUSIANA"
+      },
+      "RT 07": {
+        "ketua": "LILIK SUGIARTI",
+        "sekretaris": "RIFKI DWI RAMADHAN"
+      },
+      "RT 08": {
+        "ketua": "MUCHAMAD DAVID PRASETYO MARLIANTO",
+        "sekretaris": "SATRIO ADI"
+      },
+      "RT 09": {
+        "ketua": "ANDRI YULIARDI",
+        "sekretaris": "NAUFAL RIFKY RAMADHAN"
+      },
+      "RT 10": {
+        "ketua": "CHOIRUL ARIEF",
+        "sekretaris": "ANDRE DWI SYAHRUL KIROM"
+      },
+      "RT 11": {
+        "ketua": "EDI SUPRASTIYO",
+        "sekretaris": "FAISAL MARIS"
+      }
+    }
+  },
+  "RW 05": {
+    "ketua": "Dra. ETTY SOELISTYOWATI",
+    "sekretaris": "IRAWAN PAULUS",
+    "rt": {
+      "RT 01": {
+        "ketua": "ANTHONY SEIRAWAN SUWANDI",
+        "sekretaris": "WAHYU IDA SRIHARIANI"
+      },
+      "RT 02": {
+        "ketua": "LILIANA DEWI THAMRIN",
+        "sekretaris": "M.M WANDAJANI WIRJANDJAJA"
+      },
+      "RT 03": {
+        "ketua": "ERNY ISHARTATI, DR, Ir, MP",
+        "sekretaris": "LIANAWATI ONGKOUTOMO"
+      },
+      "RT 04": {
+        "ketua": "IRAWAN PAULUS",
+        "sekretaris": "REZA ADRIAN BRAMANTYO"
+      },
+      "RT 05": {
+        "ketua": "JUNAIDI",
+        "sekretaris": "ENDI ROOSYADI"
+      },
+      "RT 06": {
+        "ketua": "TITIS WERDININGSIH, S.Sos",
+        "sekretaris": "YOGA PRATAMA PUTRA"
+      },
+      "RT 07": {
+        "ketua": "ARIO HARDICKDO, SH",
+        "sekretaris": ""
+      }
+    }
+  },
+  "RW 06": {
+    "ketua": "HERDI ANDIKA",
+    "sekretaris": "YULIATI",
+    "rt": {
+      "RT 01": {
+        "ketua": "FRENDY ARISANDI",
+        "sekretaris": "FINA WIJI LESTARI"
+      },
+      "RT 02": {
+        "ketua": "YULIA MURNIAWATI",
+        "sekretaris": "MOCH FAISAL ARDANU KURNIAWAN"
+      },
+      "RT 03": {
+        "ketua": "MOCH SAMSUL ARIFIN",
+        "sekretaris": "SARAH EKA SANDIKASARI"
+      },
+      "RT 04": {
+        "ketua": "PARJI",
+        "sekretaris": "USWATUN CHASANAH"
+      }
+    }
+  },
+  "RW 07": {
+    "ketua": "DEWI SETIJOWATI",
+    "sekretaris": "JUNJUNG HANDOKO LIMANTORO",
+    "rt": {
+      "RT 01": {
+        "ketua": "Ir. HARTADI",
+        "sekretaris": ""
+      },
+      "RT 02": {
+        "ketua": "ANDRI SULAKSMI",
+        "sekretaris": "ALOYSIUS ANWAR SANTOSO SUPRADJONO"
+      },
+      "RT 03": {
+        "ketua": "SRI ANDREANI, Dra, M.Ed",
+        "sekretaris": "ANDARU WICAKSONO"
+      },
+      "RT 04": {
+        "ketua": "ARDIAN WIBISONO",
+        "sekretaris": "BILQIST DASA PRAMAISURI"
+      },
+      "RT 05": {
+        "ketua": "JUNJUNG HANDOKO LIMANTORO",
+        "sekretaris": "PINARDI GUNAWAN"
+      },
+      "RT 06": {
+        "ketua": "IVAN DARSONO",
+        "sekretaris": "CLARISSA DARSONO"
+      },
+      "RT 07": {
+        "ketua": "SERIKIT ERJOENA ENOEN TJOKRODIHARDJO",
+        "sekretaris": "MEGA TENDRAJANI"
+      },
+      "RT 08": {
+        "ketua": "HERLAN ROSELLY",
+        "sekretaris": "ZEANNETH ELIZABETH ZAILANI"
+      },
+      "RT 09": {
+        "ketua": "ANDREW",
+        "sekretaris": "JUNIARKO"
+      },
+      "RT 10": {
+        "ketua": "SUBAGIO WIRAWAN  KUSUMANEGARA",
+        "sekretaris": "NINI DWIWATI SUSILO"
+      },
+      "RT 11": {
+        "ketua": "ARI PRAYUDI",
+        "sekretaris": "AMITA WIBOWO"
+      },
+      "RT 12": {
+        "ketua": "HENI TRIASIH",
+        "sekretaris": "YOLANDA"
+      },
+      "RT 13": {
+        "ketua": "ARIFAH DACHLAN",
+        "sekretaris": "RIKI UTAMIPRAMUTYASIH"
+      },
+      "RT 14": {
+        "ketua": "CHRISTIAN SUDJANA",
+        "sekretaris": "LENNY TANDYA"
+      },
+      "RT 15": {
+        "ketua": "KWIK SAMUEL",
+        "sekretaris": "PAULUS"
+      },
+      "RT 16": {
+        "ketua": "SURYADI SUSANTO",
+        "sekretaris": "SOPHIE SAFITRI DEWI"
+      },
+      "RT 17": {
+        "ketua": "SUWANDITO",
+        "sekretaris": "YOHAN SUSILO ADI PRASETYO"
+      },
+      "RT 18": {
+        "ketua": "AUGUSTINUS TJAHJANA",
+        "sekretaris": "EVA"
+      },
+      "RT 19": {
+        "ketua": "BASTIAN DANIEL TOEMALI",
+        "sekretaris": "ELISABET IRMA TOEMALI"
+      }
+    }
+  },
+  "RW 08": {
+    "ketua": "BUYUNG BUCHORI",
+    "sekretaris": "ATTA EKA NASUTION",
+    "rt": {
+      "RT 01": {
+        "ketua": "HERU KUSTANTO",
+        "sekretaris": "LUFI AMBARWATI"
+      },
+      "RT 02": {
+        "ketua": "DJOKO WAHYUDI",
+        "sekretaris": "PATRIA ADHIE"
+      },
+      "RT 03": {
+        "ketua": "EKO TJUTJUR HERMANTO S.",
+        "sekretaris": "YANE CATUR PURNAMA PUTRI"
+      },
+      "RT 04": {
+        "ketua": "RANGGA ADITYA BAYU FIRDAUSYAH",
+        "sekretaris": "RUSIADI KUSUMA WARDANA"
+      },
+      "RT 05": {
+        "ketua": "DRI SASWITO, SP",
+        "sekretaris": "GANGSAR SUDIYONO"
+      },
+      "RT 06": {
+        "ketua": "SUHAR ISMIYATI",
+        "sekretaris": "ANIL MURLIDHAR HARJANI"
+      },
+      "RT 07": {
+        "ketua": "NUGROHO SUGIWIJONO",
+        "sekretaris": "NUNUK RETNO WULANDARI"
+      },
+      "RT 08": {
+        "ketua": "BAMBANG SUWOKO",
+        "sekretaris": "HENDRO WIDIASMOKO"
+      },
+      "RT 09": {
+        "ketua": "ANWAR WIDODO",
+        "sekretaris": "AGUS HIDAJAT, ANGGAWIRJA"
+      },
+      "RT 10": {
+        "ketua": "PAULUS SURJONO SUDHARMA",
+        "sekretaris": "DIANA HIASINTA PRASETIO"
+      },
+      "RT 11": {
+        "ketua": "ANTONIUS LOURENZ PANGKEY",
+        "sekretaris": "AGUNG WICAKSONO"
+      },
+      "RT 12": {
+        "ketua": "SUTIKNO",
+        "sekretaris": "ANITA ANDRIANA"
+      },
+      "RT 14": {
+        "ketua": "SOEGIARTO",
+        "sekretaris": "PUJI SANTOSO"
+      },
+      "RT 15": {
+        "ketua": "MOH MUBIN",
+        "sekretaris": "AFANDI"
+      }
+    }
+  },
+  "RW 09": {
+    "ketua": "KHANIVIA ISLAMI",
+    "sekretaris": "CAHYANI KUSUMA RAHAYU",
+    "rt": {
+      "RT 01": {
+        "ketua": "SOEPANGAT",
+        "sekretaris": "ANITA WULANSARI"
+      },
+      "RT 02": {
+        "ketua": "DODI SARTONO",
+        "sekretaris": "PUTERI DINA ERDIANTI"
+      },
+      "RT 03": {
+        "ketua": "MOCH. CHAFID ALI",
+        "sekretaris": "IRINE KHARISMA NANDA DEVINTA"
+      },
+      "RT 04": {
+        "ketua": "SOLIKHIN",
+        "sekretaris": "CHOIROTUL FITRIYAH"
+      },
+      "RT 05": {
+        "ketua": "MOCHAMAD SYAMU",
+        "sekretaris": "FEBRI ANISYAH"
+      },
+      "RT 06": {
+        "ketua": "WENNY CINTIYA PUSPITA DEWI",
+        "sekretaris": "SRI WULANINGSIH"
+      },
+      "RT 07": {
+        "ketua": "IDRUS MARGO YUWONO",
+        "sekretaris": "IGE YOHANIDA MULIA"
+      },
+      "RT 08": {
+        "ketua": "MARTDIANNA",
+        "sekretaris": "ESTY DWI WAHYUNIK"
+      }
+    }
+  },
+  "RW 10": {
+    "ketua": "WARI",
+    "sekretaris": "WIRASTUTI",
+    "rt": {
+      "RT 01": {
+        "ketua": "TANTONO LIANG",
+        "sekretaris": "BAMBANG RAHARDJO"
+      },
+      "RT 04": {
+        "ketua": "Dr. Ir. ARIS WINAYA,MM, M.Si",
+        "sekretaris": "MARIA DYAH ANGGAYASTI HASTUTI"
+      },
+      "RT 05": {
+        "ketua": "DWI INDAH PUJI LESTARI",
+        "sekretaris": "RATNA SRI AGUSTINI"
+      },
+      "RT 08": {
+        "ketua": "YA’QUD ANANDA GUDBAN, SS. MM",
+        "sekretaris": "HENDRO TANDJUNGSANTOSO"
+      }
+    }
+  }
+};
+    const RW_LIST = Object.keys(ORG_DATA);
+    const KELURAHAN_CONFIG = {};
+    RW_LIST.forEach(rw => { KELURAHAN_CONFIG[rw] = Object.keys(ORG_DATA[rw].rt).length; });
     const MAX_PAGU_RT_BERKELAS = 50000000;
     const DEFAULT_GAS_URL = "https://script.google.com/macros/s/AKfycbzwbVCURYBYn2kwYYxxbLS6wXSZxo-M_YvFYMpANgQodBDtqzUSOFQSI2AvTRry4rXA/exec";
 
     function getGasUrl() { return (DEFAULT_GAS_URL || "").trim(); }
     function getRtListForRw(rwName) {
-      const count = KELURAHAN_CONFIG[rwName] || 10;
-      const arr = [];
-      for (let i = 1; i <= count; i++) arr.push("RT " + String(i).padStart(2, "0"));
-      return arr;
+      return ORG_DATA[rwName] ? Object.keys(ORG_DATA[rwName].rt) : [];
     }
 
     const USERS_DB = [
@@ -1394,14 +1831,34 @@
     ];
     RW_LIST.forEach(rw => {
       const rwNum = rw.replace("RW ", "");
-      USERS_DB.push({ username: `rw${rwNum}`, password: "rw2028", role: "RW", label: `Ketua ${rw} Oro-oro Dowo`, rw, rt: "ALL" });
+      const rwKetua = ORG_DATA[rw].ketua || `Ketua ${rw}`;
+      USERS_DB.push({
+        username: `rw${rwNum}`,
+        password: `rw${rwNum}2028`,
+        role: "RW",
+        label: `Ketua ${rw} (${rwKetua})`,
+        rw,
+        rt: "ALL",
+        nama: rwKetua,
+        sekretaris: ORG_DATA[rw].sekretaris || ""
+      });
       getRtListForRw(rw).forEach(rt => {
         const rtNum = rt.replace("RT ", "");
-        USERS_DB.push({ username: `rt${rtNum}rw${rwNum}`, password: "rt2028", role: "RT", label: `Ketua ${rt} / ${rw}`, rw, rt });
+        const rtKetua = ORG_DATA[rw].rt[rt].ketua || `Ketua ${rt}`;
+        USERS_DB.push({
+          username: `rt${rtNum}rw${rwNum}`,
+          password: `rt${rtNum}rw${rwNum}`,
+          role: "RT",
+          label: `Ketua ${rt}/${rw} (${rtKetua})`,
+          rw,
+          rt,
+          nama: rtKetua,
+          sekretaris: ORG_DATA[rw].rt[rt].sekretaris || ""
+        });
       });
     });
 
-    let currentUser = null;
+        let currentUser = null;
     let usulanList = [];
 
     const TEMA_INFRA = "Peningkatan infrastruktur perkotaan dan penanganan permukiman kumuh";
@@ -1740,6 +2197,7 @@
       onFilterRwChange();
       onFormModalRwChange();
       onRtRwChange();
+      fillRwNames();
     }
 
     function onFilterRwChange() {
@@ -1772,6 +2230,26 @@
       checkPaguWarning();
     }
 
+
+    function fillRtNames() {
+      const rw = document.getElementById("rtRw")?.value || "RW 04";
+      const rt = document.getElementById("rtRt")?.value || "RT 03";
+      const rwData = ORG_DATA[rw];
+      const rtData = rwData?.rt?.[rt];
+      if (document.getElementById("rtNamaKetuaRt")) document.getElementById("rtNamaKetuaRt").value = rtData?.ketua || "";
+      if (document.getElementById("rtNamaSekRt")) document.getElementById("rtNamaSekRt").value = rtData?.sekretaris || "";
+      if (document.getElementById("rtNamaKetuaRw")) document.getElementById("rtNamaKetuaRw").value = rwData?.ketua || "";
+      if (document.getElementById("rtPemimpin")) document.getElementById("rtPemimpin").value = rtData?.ketua || "";
+    }
+
+    function fillRwNames() {
+      const rw = document.getElementById("rwWilayah")?.value || "RW 04";
+      const rwData = ORG_DATA[rw];
+      if (document.getElementById("rwNamaKetua")) document.getElementById("rwNamaKetua").value = rwData?.ketua || "";
+      if (document.getElementById("rwNamaSek")) document.getElementById("rwNamaSek").value = rwData?.sekretaris || "";
+      if (document.getElementById("rwPemimpin")) document.getElementById("rwPemimpin").value = rwData?.ketua || "";
+    }
+
     function onRtRwChange() {
       const rw = document.getElementById("rtRw").value;
       const rtRt = document.getElementById("rtRt");
@@ -1784,6 +2262,7 @@
         if (rw === "RW 04" && list.includes("RT 03")) rtRt.value = "RT 03";
         rtRt.disabled = false;
       }
+      fillRtNames();
       renderAllRt();
     }
 
